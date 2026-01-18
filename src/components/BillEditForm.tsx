@@ -101,6 +101,10 @@ export function BillEditForm({ bill, onSubmit }: BillEditFormProps) {
     }
 
     // Build the partial bill update
+    // Ensure required fields are always provided (required by schema) - use form value or existing bill value
+    const totalAnnualEurValue = totalAnnualEur !== undefined ? totalAnnualEur : bill.costs.totalAnnualEur
+    const heatingAnnualEurTotal = heatingTotal !== undefined ? heatingTotal : bill.costs.heating.annualEurTotal
+    
     const update: PartialBill = {
       meta: {
         periodStart: data.periodStart || undefined,
@@ -108,9 +112,9 @@ export function BillEditForm({ bill, onSubmit }: BillEditFormProps) {
         livingAreaM2: livingAreaM2 && !isNaN(livingAreaM2) ? livingAreaM2 : undefined,
       },
       costs: {
-        ...(totalAnnualEur !== undefined && { totalAnnualEur }),
+        totalAnnualEur: totalAnnualEurValue,
         heating: {
-          ...(heatingTotal !== undefined && { annualEurTotal: heatingTotal }),
+          annualEurTotal: heatingAnnualEurTotal,
           ...(heatingVariable !== undefined && { annualEurVariable: heatingVariable }),
           ...(heatingFixed !== undefined && { annualEurFixed: heatingFixed }),
           ...(variableShare !== undefined && { variableShare }),

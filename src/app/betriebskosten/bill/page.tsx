@@ -56,6 +56,7 @@ export default function BillPage() {
 
   const { meta, costs, attachments } = bill
   const costStatement = attachments?.costStatement
+  const energy = attachments?.energyBreakdown
 
   // Use billing period dates if available, fallback to period dates
   const billingPeriodStart = meta.billingPeriodStart || meta.periodStart
@@ -234,31 +235,35 @@ export default function BillPage() {
             })()}
             
             {/* Heizkosten breakdown - show immediately below SplitBar if available */}
-            {attachments?.energyBreakdown && attachments?.costStatement && (() => {
+            {energy && attachments?.costStatement && (() => {
               const heatingCategory = attachments.costStatement.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")
               if (!heatingCategory || !heatingCategory.annualCostEur || heatingCategory.annualCostEur <= 0) {
                 return null
               }
               
+              // Define specific variables to avoid union type narrowing issues
+              const warm = energy.warmWater
+              const heat = energy.heating
+              
               const heatingComponents = []
-              if (attachments.energyBreakdown.warmWater?.totalEur) {
+              if (warm?.totalEur) {
                 heatingComponents.push({
                   label: "Warmwasser",
-                  amount: attachments.energyBreakdown.warmWater.totalEur,
+                  amount: warm.totalEur,
                   color: "bg-blue-500",
                 })
               }
-              if (attachments.energyBreakdown.heating?.totalEur) {
+              if (heat?.totalEur) {
                 heatingComponents.push({
                   label: "Heizung",
-                  amount: attachments.energyBreakdown.heating.totalEur,
+                  amount: heat.totalEur,
                   color: "bg-orange-500",
                 })
               }
-              if (attachments.energyBreakdown.ventilationHeat?.totalEur) {
+              if (energy.ventilationHeat?.totalEur) {
                 heatingComponents.push({
                   label: "Lüftungswärme",
-                  amount: attachments.energyBreakdown.ventilationHeat.totalEur,
+                  amount: energy.ventilationHeat.totalEur,
                   color: "bg-purple-500",
                 })
               }
@@ -405,27 +410,38 @@ export default function BillPage() {
                     <div className="space-y-3 pt-2">
                       {heatingComponents.map((comp, idx) => {
                         const percentage = calculateSegment(comp.amount, heatingTotal)
-                        const componentData = comp.label === "Warmwasser" 
-                          ? attachments.energyBreakdown.warmWater
-                          : comp.label === "Heizung"
-                          ? attachments.energyBreakdown.heating
-                          : null
                         
-                        const consumption = comp.label === "Warmwasser" && componentData?.consumptionM3
-                          ? componentData.consumptionM3.toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-                          : comp.label === "Heizung" && componentData?.consumptionUnits
-                          ? componentData.consumptionUnits.toLocaleString("de-DE")
-                          : null
+                        // Use specific variables for each component type to avoid union type issues
+                        let consumption: string | null = null
+                        let unitLabel: string | undefined
+                        let baseEur: number | null | undefined
+                        let variableEur: number | null | undefined
                         
-                        const unitLabel = comp.label === "Warmwasser" ? "m³" : comp.label === "Heizung" ? "Einheiten" : undefined
+                        if (comp.label === "Warmwasser") {
+                          // Only read from warm for Warmwasser
+                          if (warm?.consumptionM3 != null) {
+                            consumption = warm.consumptionM3.toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+                          }
+                          unitLabel = "m³"
+                          baseEur = warm?.baseEur
+                          variableEur = warm?.variableEur
+                        } else if (comp.label === "Heizung") {
+                          // Only read from heat for Heizung
+                          if (heat?.consumptionUnits != null) {
+                            consumption = heat.consumptionUnits.toLocaleString("de-DE")
+                          }
+                          unitLabel = "Einheiten"
+                          baseEur = heat?.baseEur
+                          variableEur = heat?.variableEur
+                        }
 
                         return renderComponentCard(
                           comp.label,
                           comp.amount,
                           percentage,
                           comp.color,
-                          componentData?.baseEur,
-                          componentData?.variableEur,
+                          baseEur,
+                          variableEur,
                           consumption ?? undefined,
                           unitLabel
                         )
@@ -446,7 +462,7 @@ export default function BillPage() {
           buildingAreaM2Total={meta.buildingAreaM2Total}
           unitAreaM2={meta.unitAreaM2}
           viewMode={viewMode}
-          energyBreakdown={attachments?.energyBreakdown ?? null}
+          energyBreakdown={energy ?? null}
           costAllocation={attachments?.costAllocation ?? null}
         />
       ) : (
