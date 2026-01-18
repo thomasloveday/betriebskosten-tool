@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,12 +18,11 @@ import { billStore } from "@/lib/store"
 
 export function Header() {
   const router = useRouter()
+  const pathname = usePathname()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-
-  const handleLoadDemo = () => {
-    billStore.loadDemoBill()
-    router.push("/betriebskosten/bill")
-  }
+  
+  const isCalculatorPage = pathname === "/betriebskosten/calculator"
+  const isUploadPage = pathname === "/betriebskosten" || pathname === "/"
 
   const handleDeleteData = () => {
     // Clear localStorage state
@@ -40,33 +39,28 @@ export function Header() {
   return (
     <>
       <header className="border-b bg-background">
-        <div className="container mx-auto px-4 py-4">
-          <nav className="flex items-center justify-between">
-            <Link href="/betriebskosten" className="text-xl font-semibold">
-              Suffizienz & Betriebskosten
+        <div className="container mx-auto px-4 py-3 sm:py-4">
+          <nav className="flex items-center justify-between gap-2">
+            <Link href="/betriebskosten" className="text-lg sm:text-xl font-semibold shrink-0">
+              <span className="hidden sm:inline">Suffizienz & Betriebskosten</span>
+              <span className="sm:hidden">Betriebskosten</span>
             </Link>
             <div className="flex items-center gap-2">
-              <Button variant="ghost" asChild>
-                <Link href="/betriebskosten">Start</Link>
-              </Button>
-              <Button variant="ghost" asChild>
-                <Link href="/betriebskosten/bill">Abrechnung</Link>
-              </Button>
-              <Button variant="ghost" asChild>
-                <Link href="/betriebskosten/calculator">Rechner</Link>
-              </Button>
-              <div className="ml-2 pl-2 border-l">
-                <Button variant="ghost" onClick={handleLoadDemo} size="sm">
-                  Demo laden
+              {isCalculatorPage && (
+                <Button variant="ghost" asChild size="sm" className="text-xs sm:text-sm">
+                  <Link href="/betriebskosten/bill">Abrechnung</Link>
                 </Button>
+              )}
+              {!isUploadPage && (
                 <Button
                   variant="ghost"
                   onClick={() => setShowDeleteDialog(true)}
                   size="sm"
+                  className="text-xs sm:text-sm"
                 >
-                  Daten löschen
+                  Löschen
                 </Button>
-              </div>
+              )}
             </div>
           </nav>
         </div>
