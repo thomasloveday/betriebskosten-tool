@@ -51,7 +51,7 @@ export default function CalculatorPage() {
     const storedBill = billStore.getBill()
     if (!storedBill) {
       // If no bill, redirect to home
-      router.push("/")
+      router.push("/betriebskosten")
       return
     }
     setBill(storedBill)
@@ -113,7 +113,7 @@ export default function CalculatorPage() {
                 Grundwerte aus Ihrer Abrechnung.
               </p>
               <Button asChild>
-                <Link href="/bill">Zur Abrechnung zurück</Link>
+                <Link href="/betriebskosten/bill">Zur Abrechnung zurück</Link>
               </Button>
             </div>
           </CardContent>

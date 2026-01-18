@@ -22,7 +22,7 @@ export function Header() {
 
   const handleLoadDemo = () => {
     billStore.loadDemoBill()
-    router.push("/bill")
+    router.push("/betriebskosten/bill")
   }
 
   const handleDeleteData = () => {
@@ -30,10 +30,10 @@ export function Header() {
     billStore.resetBill()
     // Reset in-memory state by navigating away (causes remount)
     // Then navigate to home
-    router.push("/")
+    router.push("/betriebskosten")
     // Force a refresh to ensure all state is cleared
     if (typeof window !== "undefined") {
-      window.location.href = "/"
+      window.location.href = "/betriebskosten"
     }
   }
 
@@ -42,18 +42,18 @@ export function Header() {
       <header className="border-b bg-background">
         <div className="container mx-auto px-4 py-4">
           <nav className="flex items-center justify-between">
-            <Link href="/" className="text-xl font-semibold">
+            <Link href="/betriebskosten" className="text-xl font-semibold">
               Suffizienz & Betriebskosten
             </Link>
             <div className="flex items-center gap-2">
               <Button variant="ghost" asChild>
-                <Link href="/">Start</Link>
+                <Link href="/betriebskosten">Start</Link>
               </Button>
               <Button variant="ghost" asChild>
-                <Link href="/bill">Abrechnung</Link>
+                <Link href="/betriebskosten/bill">Abrechnung</Link>
               </Button>
               <Button variant="ghost" asChild>
-                <Link href="/calculator">Rechner</Link>
+                <Link href="/betriebskosten/calculator">Rechner</Link>
               </Button>
               <div className="ml-2 pl-2 border-l">
                 <Button variant="ghost" onClick={handleLoadDemo} size="sm">

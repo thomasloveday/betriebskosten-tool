@@ -25,7 +25,7 @@ export default function BillPage() {
     const storedBill = billStore.getBill()
     if (!storedBill) {
       // If no bill, redirect to home
-      router.push("/")
+      router.push("/betriebskosten")
       return
     }
     setBill(storedBill)
@@ -546,7 +546,7 @@ export default function BillPage() {
       {/* CTA to Calculator */}
       <div className="flex justify-end">
         <Button asChild size="lg">
-          <Link href="/calculator">Sparpotenzial berechnen</Link>
+          <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
         </Button>
       </div>
     </div>
