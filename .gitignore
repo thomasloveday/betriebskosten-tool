@@ -44,11 +44,13 @@ next-env.d.ts
 *.tiff
 
 # --- Demo / extraction artefacts that may contain personal data ---
+# Private/original extraction files (keep out of git)
+src/lib/demo/**/*.private.*
+src/lib/demo/private/
 src/lib/demo/gemini_extraction.json
 src/lib/demo/gemini_extra_details.md
 
-# If you keep fixtures locally, ignore the whole folder:
-src/lib/demo/fixtures/
+# Note: bill.demo.json is committed (anonymized demo fixture)
 
 # --- Environment files (keep secrets out of git) ---
 .env
