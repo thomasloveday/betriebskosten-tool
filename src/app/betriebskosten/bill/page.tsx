@@ -12,6 +12,7 @@ import { CostOverviewCards } from "@/components/CostOverviewCards"
 import { CostStatementComponent } from "@/components/CostStatement"
 import { Collapsible } from "@/components/ui/collapsible"
 import { BillEditForm } from "@/components/BillEditForm"
+import { ConsumptionContext } from "@/components/ConsumptionContext"
 import { billStore } from "@/lib/store"
 import { Bill, PartialBill } from "@/lib/schema"
 import { formatEur, formatMonthEur, formatDateRange, formatDate, formatPercent } from "@/lib/format"
@@ -24,15 +25,20 @@ export default function BillPage() {
   const loadBill = () => {
     const storedBill = billStore.getBill()
     if (!storedBill) {
-      // If no bill, redirect to home
-      router.push("/betriebskosten")
-      return
+      return false
     }
     setBill(storedBill)
+    return true
   }
 
   useEffect(() => {
-    loadBill()
+    if (loadBill()) return
+    // No bill yet (e.g. after "Demo laden" – store may not be visible in same tick). Retry once.
+    const t = setTimeout(() => {
+      if (loadBill()) return
+      router.push("/betriebskosten")
+    }, 100)
+    return () => clearTimeout(t)
   }, [router])
 
   const handleFormSubmit = (update: PartialBill) => {
@@ -161,16 +167,16 @@ export default function BillPage() {
             description={
               costStatement.grandBalanceEur !== null &&
               costStatement.grandBalanceEur !== undefined &&
-              costStatement.grandBalanceEur < 0
+              costStatement.grandBalanceEur > 0
                 ? viewMode === "yearly" ? "Guthaben (Rückzahlung)" : "Guthaben pro Monat"
                 : viewMode === "yearly" ? "Nachzahlung" : "Nachzahlung pro Monat"
             }
             valueColor={
               costStatement.grandBalanceEur !== null &&
               costStatement.grandBalanceEur !== undefined
-                ? costStatement.grandBalanceEur < 0
+                ? costStatement.grandBalanceEur > 0
                   ? "green"
-                  : costStatement.grandBalanceEur > 0
+                  : costStatement.grandBalanceEur < 0
                   ? "red"
                   : "default"
                 : "default"
@@ -453,6 +459,45 @@ export default function BillPage() {
             })()}
           </div>
         </div>
+        
+        {/* Consumption context comparisons - show below overview section */}
+        {energy && (() => {
+          const warm = energy.warmWater
+          const heat = energy.heating
+          const cold = energy.coldWater
+          
+          // Only show if we have at least one consumption value
+          const hasConsumption = 
+            (cold?.consumptionM3 != null && cold.consumptionM3 > 0) ||
+            (warm?.consumptionM3 != null && warm.consumptionM3 > 0) ||
+            (heat?.consumptionUnits != null && heat.consumptionUnits > 0)
+          
+          if (!hasConsumption) return null
+          
+          return (
+            <div className="space-y-3">
+              {cold?.consumptionM3 != null && cold.consumptionM3 > 0 && (
+                <ConsumptionContext
+                  type="coldWater"
+                  consumptionM3={cold.consumptionM3}
+                />
+              )}
+              {warm?.consumptionM3 != null && warm.consumptionM3 > 0 && (
+                <ConsumptionContext
+                  type="warmWater"
+                  consumptionM3={warm.consumptionM3}
+                />
+              )}
+              {heat?.consumptionUnits != null && heat.consumptionUnits > 0 && (
+                <ConsumptionContext
+                  type="heating"
+                  consumptionUnits={heat.consumptionUnits}
+                  livingAreaM2={meta.livingAreaM2 ?? null}
+                />
+              )}
+            </div>
+          )
+        })()}
       </div>
 
       {/* Detailed breakdown */}

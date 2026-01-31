@@ -157,11 +157,29 @@ export const BillAssumptionsSchema = z.object({
   confidence: z.record(z.number().min(0).max(1)).optional(), // per-field confidence 0-1
 })
 
+// Building-level inputs for Scenario A (Excel model). When present, Scenario A recalculates at building level.
+export const BuildingInputsSchema = z.object({
+  totalBuildingAreaM2: z.number().positive(),
+  apartmentAreaM2: z.number().nonnegative(),
+  hotWaterCostsBuildingEur: z.number().nonnegative(),
+  hotWaterBaseCostRatio: z.number().min(0).max(1),
+  hotWaterConsumptionCostRatio: z.number().min(0).max(1),
+  hotWaterVolumeBuildingM3: z.number().nonnegative(),
+  coldWaterVolumeBuildingM3: z.number().nonnegative(),
+  sewageCostsBuildingEur: z.number().nonnegative(),
+  coldWaterCostsBuildingEur: z.number().nonnegative(),
+  coldWaterMeterRentalBuildingEur: z.number().nonnegative(),
+  coldWaterReadingCostsBuildingEur: z.number().nonnegative(),
+  totalWaterVolumeApartmentM3: z.number().nonnegative(),
+  coldWaterVolumeApartmentM3: z.number().nonnegative(),
+}).optional()
+
 // Attachments (detailed breakdowns)
 export const BillAttachmentsSchema = z.object({
   costStatement: CostStatementSchema.optional(),
   energyBreakdown: EnergyBreakdownSchema.optional(),
   costAllocation: CostAllocationSchema.optional(),
+  buildingInputs: BuildingInputsSchema,
 })
 
 // Complete bill schema
@@ -193,6 +211,7 @@ export type CostAllocationHeating = z.infer<typeof CostAllocationHeatingSchema>
 export type CostAllocationWarmWater = z.infer<typeof CostAllocationWarmWaterSchema>
 export type CostAllocationVentilationHeat = z.infer<typeof CostAllocationVentilationHeatSchema>
 export type CostAllocation = z.infer<typeof CostAllocationSchema>
+export type BuildingInputs = z.infer<typeof BuildingInputsSchema>
 export type BillAttachments = z.infer<typeof BillAttachmentsSchema>
 export type BillAssumptions = z.infer<typeof BillAssumptionsSchema>
 export type Bill = z.infer<typeof BillSchema>

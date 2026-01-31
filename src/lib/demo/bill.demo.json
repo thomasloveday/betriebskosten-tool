@@ -12,12 +12,12 @@
     "livingAreaM2": 26.14
   },
   "costs": {
-    "totalAnnualEur": 1649.23,
+    "totalAnnualEur": 1380.10,
     "heating": {
-      "annualEurTotal": 374.59,
+      "annualEurTotal": 105.46,
       "annualEurVariable": 31.59,
-      "annualEurFixed": 342.00,
-      "variableShare": 0.08439142416839059
+      "annualEurFixed": 73.87,
+      "variableShare": 0.2995
     },
     "warmWater": {
       "annualEurTotal": 267.25
@@ -162,9 +162,9 @@
         },
         {
           "category": "HEIZKOSTEN",
-          "annualCostEur": 641.84,
+          "annualCostEur": 372.71,
           "annualPrepaymentEur": 600.00,
-          "balanceEur": 41.84
+          "balanceEur": -227.29
         },
         {
           "category": "WASSERKOSTEN",
@@ -173,9 +173,9 @@
           "balanceEur": -127.83
         }
       ],
-      "grandTotalAnnualCostEur": 1649.23,
+      "grandTotalAnnualCostEur": 1380.10,
       "grandTotalAnnualPrepaymentEur": 1704.00,
-      "grandBalanceEur": -54.77
+      "grandBalanceEur": -323.90
     },
     "energyBreakdown": {
       "coldWater": {
@@ -198,10 +198,6 @@
         "variableEur": 31.59,
         "consumptionUnits": 421,
         "unitPriceEurPerUnit": 0.075
-      },
-      "ventilationHeat": {
-        "totalEur": 269.13,
-        "rateEurPerM2": 10.29
       }
     },
     "costAllocation": {
@@ -216,12 +212,6 @@
         "variableSharePct": 50,
         "baseAllocation": "AREA_M2",
         "variableAllocation": "M3"
-      },
-      "ventilationHeat": {
-        "baseSharePct": 100,
-        "variableSharePct": 0,
-        "baseAllocation": "AREA_M2",
-        "variableAllocation": null
       }
     }
   },

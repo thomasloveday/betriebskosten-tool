@@ -12,7 +12,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion"
 import { BaselineRecap } from "@/components/calculator/BaselineRecap"
-import { WarmWaterModule } from "@/components/calculator/WarmWaterModule"
+import { ScenarioAShowerModule } from "@/components/calculator/ScenarioAShowerModule"
 import { ColdWaterModule } from "@/components/calculator/ColdWaterModule"
 import { HeatingModule } from "@/components/calculator/HeatingModule"
 import { ResultsPanel } from "@/components/calculator/ResultsPanel"
@@ -21,12 +21,28 @@ import { billStore } from "@/lib/store"
 import { Bill } from "@/lib/schema"
 import {
   CalculatorInputs,
-  WarmWaterInputs,
   HeatingInputs,
 } from "@/lib/calc/types"
-import { calcTotalSavings } from "@/lib/calc"
+import { calcHeatingSavings, getAllAssumptions } from "@/lib/calc"
+import { calculateScenarioA } from "@/lib/calculator/scenarioA"
+import type { ScenarioAInputs } from "@/lib/calculator/scenarioA.types"
 
-// Default inputs (baseline behavior)
+// Scenario A defaults (workbook example: baseline 8 min Warm 7/week, scenario 6 min Kühl 5/week)
+const DEFAULT_SCENARIO_A_INPUTS: ScenarioAInputs = {
+  hasLowFlowShowerHeadBaseline: true,
+  showerMinutesBaseline: 8,
+  showerTempBaselineLabel: "Warm",
+  showersPerWeekBaseline: 7,
+  hasLowFlowShowerHeadScenario: true,
+  showerMinutesScenario: 6,
+  showerTempScenarioLabel: "Kühl",
+  showersPerWeekScenario: 5,
+  coldInletTempC: 11.4,
+  hotStorageTempC: 60,
+  showerWarmWaterShareOfTotal: 0.85,
+}
+
+// Default inputs for heating (unchanged)
 const DEFAULT_INPUTS: CalculatorInputs = {
   warmWater: {
     showerMinutes: 15,
@@ -45,35 +61,81 @@ export default function CalculatorPage() {
   const router = useRouter()
   const [bill, setBill] = useState<Bill | null>(null)
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS)
+  const [scenarioAInputs, setScenarioAInputs] =
+    useState<ScenarioAInputs>(DEFAULT_SCENARIO_A_INPUTS)
   const [assumptionsOpen, setAssumptionsOpen] = useState(false)
 
   useEffect(() => {
     const storedBill = billStore.getBill()
     if (!storedBill) {
-      // If no bill, redirect to home
       router.push("/betriebskosten")
       return
     }
     setBill(storedBill)
   }, [router])
 
-  // Calculate savings whenever inputs or bill changes
-  const savings = useMemo(() => {
+  const scenarioAOutputs = useMemo(() => {
     if (!bill) return null
     try {
-      return calcTotalSavings(inputs, bill)
+      return calculateScenarioA(bill, scenarioAInputs)
     } catch (error) {
-      console.error("Error calculating savings:", error)
+      console.error("Error calculating Scenario A:", error)
       return null
     }
-  }, [inputs, bill])
+  }, [bill, scenarioAInputs])
+
+  const heatingSavings = useMemo(() => {
+    if (!bill) return null
+    try {
+      return calcHeatingSavings(inputs.heating, bill)
+    } catch (error) {
+      console.error("Error calculating heating savings:", error)
+      return null
+    }
+  }, [bill, inputs.heating])
+
+  const savings = useMemo(() => {
+    if (!bill) return null
+    const scenarioA = scenarioAOutputs?.annualSavingEur ?? 0
+    const heatingEur = 0
+    const annualEur = scenarioA + heatingEur
+    return {
+      annualEur: Math.max(0, annualEur),
+      monthlyEur: Math.max(0, annualEur / 12),
+      scenarioA: scenarioAOutputs,
+      heating: {
+        annualEur: 0,
+        monthlyEur: 0,
+        assumptions: {},
+      },
+      breakdown: {
+        warmWater: {
+          annualEur: scenarioAOutputs?.annualSavingWarmWaterEur ?? 0,
+          monthlyEur: (scenarioAOutputs?.annualSavingWarmWaterEur ?? 0) / 12,
+          assumptions: {},
+        },
+        coldWater: {
+          annualEur: scenarioAOutputs?.annualSavingColdWaterEur ?? 0,
+          monthlyEur: (scenarioAOutputs?.annualSavingColdWaterEur ?? 0) / 12,
+          assumptions: {},
+        },
+        heating: {
+          annualEur: 0,
+          monthlyEur: 0,
+          assumptions: {},
+        },
+      },
+      assumptions: getAllAssumptions(),
+    }
+  }, [scenarioAOutputs])
 
   const handleReset = () => {
     setInputs(DEFAULT_INPUTS)
+    setScenarioAInputs(DEFAULT_SCENARIO_A_INPUTS)
   }
 
-  const handleWarmWaterChange = (warmWater: WarmWaterInputs) => {
-    setInputs((prev) => ({ ...prev, warmWater }))
+  const handleScenarioAChange = (next: ScenarioAInputs) => {
+    setScenarioAInputs(next)
   }
 
   const handleHeatingChange = (heating: HeatingInputs) => {
@@ -149,24 +211,27 @@ export default function CalculatorPage() {
         <div className="lg:col-span-2 space-y-4">
           <h2 className="text-2xl font-semibold">Verhalten anpassen</h2>
 
-          <Accordion type="multiple" defaultValue="warmWater">
-            <AccordionItem value="warmWater">
-              <AccordionTrigger>Warmwasser: Duschen</AccordionTrigger>
+          <Accordion type="multiple" defaultValue="scenarioA">
+            <AccordionItem value="scenarioA">
+              <AccordionTrigger>Szenario A: Duschen</AccordionTrigger>
               <AccordionContent>
-                <WarmWaterModule
-                  inputs={inputs.warmWater}
-                  onChange={handleWarmWaterChange}
+                <ScenarioAShowerModule
+                  inputs={scenarioAInputs}
+                  onChange={handleScenarioAChange}
                 />
               </AccordionContent>
             </AccordionItem>
 
+            {/* Kaltwasser – commented out for now
             <AccordionItem value="coldWater">
               <AccordionTrigger>Kaltwasser</AccordionTrigger>
               <AccordionContent>
                 <ColdWaterModule />
               </AccordionContent>
             </AccordionItem>
+            */}
 
+            {/* Heizung – commented out for now
             <AccordionItem value="heating">
               <AccordionTrigger>Heizung</AccordionTrigger>
               <AccordionContent>
@@ -176,6 +241,7 @@ export default function CalculatorPage() {
                 />
               </AccordionContent>
             </AccordionItem>
+            */}
           </Accordion>
         </div>
 

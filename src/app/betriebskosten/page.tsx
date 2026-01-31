@@ -39,8 +39,15 @@ export default function HomePage() {
 
   const handleLoadDemo = () => {
     setError(null)
-    billStore.loadDemoBill()
-    router.push("/betriebskosten/bill")
+    try {
+      billStore.loadDemoBill()
+      // Full navigation so the bill page mounts with localStorage already set
+      window.location.href = "/betriebskosten/bill"
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Demo-Abrechnung konnte nicht geladen werden."
+      )
+    }
   }
 
   const handleContinueWithoutUpload = () => {
@@ -98,7 +105,9 @@ export default function HomePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={handleLoadDemo}>Demo-Abrechnung laden</Button>
+          <Button type="button" onClick={handleLoadDemo}>
+            Demo-Abrechnung laden
+          </Button>
         </CardContent>
       </Card>
 

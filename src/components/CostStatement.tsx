@@ -196,9 +196,9 @@ export function CostStatementComponent({
                             <span className="text-sm font-medium">Saldo:</span>
                             <span
                               className={`text-lg font-semibold tabular-nums ${
-                                total.balanceEur < 0
+                                total.balanceEur > 0
                                   ? "text-green-600"
-                                  : total.balanceEur > 0
+                                  : total.balanceEur < 0
                                   ? "text-red-600"
                                   : ""
                               }`}
@@ -325,9 +325,9 @@ export function CostStatementComponent({
                         {/* Large saldo value */}
                         <div
                           className={`text-4xl font-bold tabular-nums ${
-                            balanceEur < 0
+                            balanceEur > 0
                               ? "text-green-600 dark:text-green-500"
-                              : balanceEur > 0
+                              : balanceEur < 0
                               ? "text-red-600 dark:text-red-500"
                               : "text-foreground"
                           }`}
@@ -340,7 +340,7 @@ export function CostStatementComponent({
                           const absBalance = Math.abs(balanceEur)
                           const scaleMax = Math.max(absBalance, costEur, prepaymentEur, 100)
                           const balancePercent = (absBalance / scaleMax) * 50 // Max 50% on each side
-                          const isCredit = balanceEur < 0
+                          const isCredit = balanceEur > 0 // Positive Saldo = Guthaben (get money back)
 
                           return (
                             <div className="w-full max-w-md space-y-2">
@@ -349,7 +349,7 @@ export function CostStatementComponent({
                                 {/* Center zero line */}
                                 <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-foreground/30 transform -translate-x-1/2 z-10" />
                                 
-                                {/* Credit side (left, green) */}
+                                {/* Credit side (left, green) - Guthaben */}
                                 {isCredit && (
                                   <div
                                     className="absolute left-1/2 top-0 bottom-0 bg-green-500/80 transition-all"
@@ -360,8 +360,8 @@ export function CostStatementComponent({
                                   />
                                 )}
                                 
-                                {/* Debit side (right, red) */}
-                                {!isCredit && balanceEur > 0 && (
+                                {/* Debit side (right, red) - Nachzahlung */}
+                                {!isCredit && balanceEur < 0 && (
                                   <div
                                     className="absolute left-1/2 top-0 bottom-0 bg-red-500/80 transition-all"
                                     style={{
@@ -390,7 +390,7 @@ export function CostStatementComponent({
                               <p className="text-xs text-center text-muted-foreground">
                                 {isCredit
                                   ? "Guthaben (Rückerstattung)"
-                                  : balanceEur > 0
+                                  : balanceEur < 0
                                   ? "Nachzahlung erforderlich"
                                   : "Ausgeglichen"}
                               </p>

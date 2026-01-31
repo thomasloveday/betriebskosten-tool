@@ -4,10 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TotalSavings } from "@/lib/calc/types"
 import { Bill } from "@/lib/schema"
-import { formatEur, formatMonthEur } from "@/lib/format"
+import type { ScenarioAOutputs } from "@/lib/calculator/scenarioA.types"
+import { formatEur, formatMonthEur, formatM3 } from "@/lib/format"
 
 interface ResultsPanelProps {
-  savings: TotalSavings
+  savings: TotalSavings & { scenarioA?: ScenarioAOutputs | null }
   bill: Bill
   onShowAssumptions: () => void
   onReset: () => void
@@ -49,12 +50,28 @@ export function ResultsPanel({
               {formatEur(savings.breakdown.warmWater.annualEur)}
             </span>
           </div>
+          {savings.scenarioA?.warmWaterM3Saving != null && (
+            <div className="flex justify-between text-xs text-muted-foreground pl-2">
+              <span>Ersparnis:</span>
+              <span className="tabular-nums">
+                {formatM3(savings.scenarioA.warmWaterM3Saving)}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between text-sm">
             <span>Kaltwasser:</span>
             <span className="font-medium tabular-nums">
               {formatEur(savings.breakdown.coldWater.annualEur)}
             </span>
           </div>
+          {savings.scenarioA?.coldWaterM3Saving != null && (
+            <div className="flex justify-between text-xs text-muted-foreground pl-2">
+              <span>Ersparnis:</span>
+              <span className="tabular-nums">
+                {formatM3(savings.scenarioA.coldWaterM3Saving)}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between text-sm">
             <span>Heizung (variabel):</span>
             <span className="font-medium tabular-nums">

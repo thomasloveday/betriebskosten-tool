@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tooltip } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
+import { ConsumptionContext } from "@/components/ConsumptionContext"
 import { EnergyBreakdown, CostStatement } from "@/lib/schema"
 import { formatEur } from "@/lib/format"
 
@@ -51,19 +52,11 @@ export function EnergyBreakdownSection({
     coldWaterTotal !== null &&
     Math.abs(waterTotal - coldWaterTotal) < 1 // Allow 1€ rounding tolerance
 
-  const heatComponentsTotal = energyBreakdown.warmWater &&
-    energyBreakdown.heating &&
-    energyBreakdown.ventilationHeat &&
-    energyBreakdown.warmWater.totalEur !== null &&
-    energyBreakdown.warmWater.totalEur !== undefined &&
-    energyBreakdown.heating.totalEur !== null &&
-    energyBreakdown.heating.totalEur !== undefined &&
-    energyBreakdown.ventilationHeat.totalEur !== null &&
-    energyBreakdown.ventilationHeat.totalEur !== undefined
-    ? energyBreakdown.warmWater.totalEur +
-      energyBreakdown.heating.totalEur +
-      energyBreakdown.ventilationHeat.totalEur
-    : null
+  const wwEur = energyBreakdown.warmWater?.totalEur ?? 0
+  const heatEur = energyBreakdown.heating?.totalEur ?? 0
+  const ventEur = energyBreakdown.ventilationHeat?.totalEur ?? 0
+  const heatComponentsTotal =
+    wwEur > 0 || heatEur > 0 || ventEur > 0 ? wwEur + heatEur + ventEur : null
 
   const heatPlausible =
     heatingTotal !== null &&
@@ -176,6 +169,17 @@ export function EnergyBreakdownSection({
                   )}
                 </div>
               )}
+              
+              {/* Consumption context for cold water */}
+              {energyBreakdown.coldWater?.consumptionM3 != null &&
+                energyBreakdown.coldWater.consumptionM3 > 0 && (
+                  <div className="pt-3">
+                    <ConsumptionContext
+                      type="coldWater"
+                      consumptionM3={energyBreakdown.coldWater.consumptionM3}
+                    />
+                  </div>
+                )}
             </CardContent>
           </Card>
         )}
@@ -248,6 +252,17 @@ export function EnergyBreakdownSection({
                         </div>
                       )}
                   </div>
+                  
+                  {/* Consumption context for warm water */}
+                  {energyBreakdown.warmWater.consumptionM3 != null &&
+                    energyBreakdown.warmWater.consumptionM3 > 0 && (
+                      <div className="pt-3">
+                        <ConsumptionContext
+                          type="warmWater"
+                          consumptionM3={energyBreakdown.warmWater.consumptionM3}
+                        />
+                      </div>
+                    )}
                 </div>
               )}
 
@@ -296,6 +311,18 @@ export function EnergyBreakdownSection({
                         </div>
                       )}
                   </div>
+                  
+                  {/* Consumption context for heating */}
+                  {energyBreakdown.heating.consumptionUnits != null &&
+                    energyBreakdown.heating.consumptionUnits > 0 && (
+                      <div className="pt-3">
+                        <ConsumptionContext
+                          type="heating"
+                          consumptionUnits={energyBreakdown.heating.consumptionUnits}
+                          livingAreaM2={unitAreaM2 ?? null}
+                        />
+                      </div>
+                    )}
                 </div>
               )}
 

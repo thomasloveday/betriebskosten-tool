@@ -9,13 +9,13 @@ export const WARM_WATER_ASSUMPTIONS = {
   FLOW_STANDARD: 12, // Standard shower head
   FLOW_SPAR: 6, // Water-saving shower head
 
-  // Temperature presets (target temperature in °C)
+  // Temperature presets (target temperature in °C) – match Excel model (Kühl/Normal/Warm)
   TEMP_WARM: 40,
-  TEMP_MITTEL: 35,
-  TEMP_KUEHL: 30,
+  TEMP_MITTEL: 36,
+  TEMP_KUEHL: 32,
 
-  // Cold water temperature (tap water, typically 10-15°C in Germany)
-  COLD_WATER_TEMP: 12,
+  // Cold water inlet temperature (°C) – NHSH region typical
+  COLD_WATER_TEMP: 11.4,
 
   // Energy cost per kWh (fallback if not in bill)
   ENERGY_COST_PER_KWH_EUR: 0.30,

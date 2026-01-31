@@ -83,3 +83,13 @@ export function formatPercent(value: number | null | undefined): string {
   }
   return `${Math.round(value * 100)}%`
 }
+
+/**
+ * Format volume in m³. Handles null/undefined gracefully.
+ */
+export function formatM3(value: number | null | undefined): string {
+  if (value === null || value === undefined || isNaN(value)) {
+    return "—"
+  }
+  return `${value.toFixed(2)} m³`
+}

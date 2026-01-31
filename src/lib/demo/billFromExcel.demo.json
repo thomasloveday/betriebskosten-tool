@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "billingYear": 2024,
+    "buildingAreaM2": 2567.8,
+    "unitAreaM2": 68.6,
+    "tenantName": "Demo Nutzer",
+    "address": "Demo Adresse, Berlin",
+    "vorauszahlungenAnnualEur": 3045
+  },
+  "billInputs": {
+    "heating": {
+      "totalCostBuildingEur": 19285.73,
+      "baseShare": 0.3,
+      "variableShare": 0.7,
+      "baseCostBuildingEur": 5785.719,
+      "variableCostBuildingEur": 13500.010999999999,
+      "buildingConsumptionUnits": 73622,
+      "unitConsumptionUnits": 416
+    },
+    "warmWater": {
+      "totalCostBuildingEur": 14457.97,
+      "baseShare": 0.3,
+      "variableShare": 0.7,
+      "baseCostBuildingEur": 4337.391,
+      "variableCostBuildingEur": 10120.579,
+      "buildingConsumptionM3": 482.7,
+      "unitConsumptionM3": 4.1
+    },
+    "coldWater": {
+      "wasteWaterBuildingEur": 8514.12,
+      "freshWaterBuildingEur": 4588.71,
+      "deviceRentBuildingEur": 526.45,
+      "consumptionRecordingBuildingEur": 546.75,
+      "buildingColdWaterM3": 1907.8,
+      "unitColdWaterM3": 15.3,
+      "unitTotalWaterM3": 19.4
+    },
+    "otherCosts": [
+      {
+        "label": "Niederschlagswasser",
+        "buildingEur": 349.32,
+        "unitEur": 9.33
+      },
+      {
+        "label": "Gebäudeversicherung",
+        "buildingEur": 2784.12,
+        "unitEur": 74.38
+      },
+      {
+        "label": "Haftpflichtversicherung",
+        "buildingEur": 110.86,
+        "unitEur": 2.96
+      },
+      {
+        "label": "Gartenpflege",
+        "buildingEur": 3291.34,
+        "unitEur": 87.93
+      },
+      {
+        "label": "Beleuchtung",
+        "buildingEur": 821.77,
+        "unitEur": 21.96
+      },
+      {
+        "label": "Straßenreinigung",
+        "buildingEur": 940.8,
+        "unitEur": 25.13
+      },
+      {
+        "label": "Müllbeseitigung",
+        "buildingEur": 6267.39,
+        "unitEur": 167.44
+      },
+      {
+        "label": "Hauswartleistungen",
+        "buildingEur": 1665.98,
+        "unitEur": 44.51
+      },
+      {
+        "label": "Schornsteinreinigung",
+        "buildingEur": 984.97,
+        "unitEur": 26.31
+      },
+      {
+        "label": "Gebäudereinigung",
+        "buildingEur": 6902.88,
+        "unitEur": 184.41
+      },
+      {
+        "label": "Schnee-/Glatteisbeseitigung",
+        "buildingEur": 2135.25,
+        "unitEur": 57.04
+      },
+      {
+        "label": "Wartung Lüftungsanlage",
+        "buildingEur": 893.01,
+        "unitEur": 23.86
+      },
+      {
+        "label": "Wartung Rauchwarnmelder",
+        "buildingEur": 368.42,
+        "unitEur": 9.84
+      },
+      {
+        "label": "Grundsteuer",
+        "buildingEur": 4646.27,
+        "unitEur": 124.13
+      }
+    ]
+  },
+  "scenarioA": {
+    "baseline": {
+      "hasLowFlow": true,
+      "flowLMin": 6,
+      "showerMinutes": 8,
+      "tempLabel": "Warm",
+      "tempC": 40,
+      "showersPerWeek": 7,
+      "coldInletTempC": 11.4,
+      "hotStorageTempC": 60
+    },
+    "scenario": {
+      "hasLowFlow": true,
+      "flowLMin": 6,
+      "showerMinutes": 6,
+      "tempLabel": "Kühl",
+      "tempC": 32,
+      "showersPerWeek": 5
+    },
+    "showerWarmWaterShareOfTotal": 0.85
+  },
+  "expected": {
+    "warmWaterSavingsEur": 45.387838669516356,
+    "coldWaterSavingsEur": 18.88385258407726,
+    "totalSavingsEur": 64.27169125359362,
+    "warmWaterBaselineEur": 201.83853641425196,
+    "warmWaterScenarioEur": 156.4506977447356,
+    "coldWaterBaselineEur": 161.91085520646521,
+    "coldWaterScenarioEur": 143.02700262238795
+  }
+}
