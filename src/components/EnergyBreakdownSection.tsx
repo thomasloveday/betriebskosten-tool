@@ -67,7 +67,7 @@ export function EnergyBreakdownSection({
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <h3 className="text-lg font-semibold">
-          Details zu Wasser und Wärme (aus der Energieabrechnung)
+          Details zu Kaltwasser und Wärme (aus der Energieabrechnung)
         </h3>
         <Tooltip
           content={
@@ -82,18 +82,18 @@ export function EnergyBreakdownSection({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {/* Wasser card */}
+        {/* Kaltwasser card */}
         {energyBreakdown.coldWater && (
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Wasser</CardTitle>
+              <CardTitle className="text-base">Kaltwasser</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {/* Total */}
               {waterTotal !== null && (
                 <div className="pb-2 border-b text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Gesamt Wasserkosten:</span>
+                    <span className="text-muted-foreground">Gesamt Kaltwasserkosten:</span>
                     <span className="font-semibold tabular-nums">{formatEurValue(waterTotal)}</span>
                   </div>
                 </div>

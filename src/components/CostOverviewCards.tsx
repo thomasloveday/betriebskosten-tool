@@ -32,9 +32,9 @@ const influenceLabels = {
 
 const categoryDescriptions: Record<string, string> = {
   "Heizung & Warmwasser": "Größter Kostenpunkt bei Betriebskosten, teilweise beeinflussbar",
-  Heizung: "Größter Kostenpunkt bei Betriebskosten",
+  Heizung: "Größter Kostenpunkt bei Betriebskosten, teilweise beeinflussbar",
+  Warmwasser: "Verbrauchsabhängig, durch Nutzerverhalten beeinflussbar",
   Kaltwasser: "Niedrig, aber durch sparsames Nutzen reduzierbar",
-  Wasser: "Durch sparsames Nutzen reduzierbar",
   "Sonstige Betriebskosten": "Meist fix, kaum beeinflussbar",
 }
 
@@ -60,59 +60,45 @@ export function CostOverviewCards({ bill, costStatement, viewMode = "yearly" }: 
   // Build rows
   const rows: CostRow[] = []
 
-  // Use category totals if available (combines heating + warm water), otherwise use individual costs
-  const heatingCategory = costStatement?.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")
-  const waterCategory = costStatement?.categoryTotals?.find((c) => c.category === "WASSERKOSTEN")
+  const heatingHasVariable =
+    costs.heating.annualEurVariable !== null &&
+    costs.heating.annualEurVariable !== undefined &&
+    costs.heating.annualEurVariable > 0
 
-  // Heizung & Warmwasser (combined from HEIZKOSTEN category)
-  if (heatingCategory?.annualCostEur && heatingCategory.annualCostEur > 0) {
-    const heatingHasVariable =
-      costs.heating.annualEurVariable !== null &&
-      costs.heating.annualEurVariable !== undefined &&
-      costs.heating.annualEurVariable > 0
-
-    rows.push({
-      category: "Heizung & Warmwasser",
-      annualEur: heatingCategory.annualCostEur,
-      monthlyEur: heatingCategory.annualCostEur / 12,
-      percentage: (heatingCategory.annualCostEur / total) * 100,
-      influenceType: heatingHasVariable ? "teilweise" : "fix",
-      description: categoryDescriptions["Heizung & Warmwasser"] || "",
-    })
-  } else if (costs.heating.annualEurTotal > 0) {
-    // Fallback to individual heating cost if no category total
-    const heatingHasVariable =
-      costs.heating.annualEurVariable !== null &&
-      costs.heating.annualEurVariable !== undefined &&
-      costs.heating.annualEurVariable > 0
-
+  // Heizung = C9 (Heizkosten)
+  const heizungEur = costs.heating.annualEurTotal ?? 0
+  if (heizungEur > 0) {
     rows.push({
       category: "Heizung",
-      annualEur: costs.heating.annualEurTotal,
-      monthlyEur: costs.heating.annualEurTotal / 12,
-      percentage: (costs.heating.annualEurTotal / total) * 100,
+      annualEur: heizungEur,
+      monthlyEur: heizungEur / 12,
+      percentage: (heizungEur / total) * 100,
       influenceType: heatingHasVariable ? "teilweise" : "fix",
       description: categoryDescriptions["Heizung"] || "",
     })
   }
 
-  // Wasser (from WASSERKOSTEN category, or fallback to cold water)
-  if (waterCategory?.annualCostEur && waterCategory.annualCostEur > 0) {
+  // Warmwasser = C15 (Warmwasserkosten)
+  const warmwasserEur = costs.warmWater?.annualEurTotal ?? 0
+  if (warmwasserEur > 0) {
     rows.push({
-      category: "Wasser",
-      annualEur: waterCategory.annualCostEur,
-      monthlyEur: waterCategory.annualCostEur / 12,
-      percentage: (waterCategory.annualCostEur / total) * 100,
+      category: "Warmwasser",
+      annualEur: warmwasserEur,
+      monthlyEur: warmwasserEur / 12,
+      percentage: (warmwasserEur / total) * 100,
       influenceType: "beeinflussbar",
-      description: categoryDescriptions["Kaltwasser"] || "",
+      description: categoryDescriptions["Warmwasser"] || "",
     })
-  } else if (costs.coldWater?.annualEurTotal && costs.coldWater.annualEurTotal > 0) {
-    // Fallback to individual cold water cost if no category total
+  }
+
+  // Kaltwasser = C23 = SUM(C19:C22), i.e. cold water components only (not warm water)
+  const kaltwasserEur = costs.coldWater?.annualEurTotal ?? 0
+  if (kaltwasserEur > 0) {
     rows.push({
       category: "Kaltwasser",
-      annualEur: costs.coldWater.annualEurTotal,
-      monthlyEur: costs.coldWater.annualEurTotal / 12,
-      percentage: (costs.coldWater.annualEurTotal / total) * 100,
+      annualEur: kaltwasserEur,
+      monthlyEur: kaltwasserEur / 12,
+      percentage: (kaltwasserEur / total) * 100,
       influenceType: "beeinflussbar",
       description: categoryDescriptions["Kaltwasser"] || "",
     })
@@ -133,13 +119,13 @@ export function CostOverviewCards({ bill, costStatement, viewMode = "yearly" }: 
     })
   }
 
-  // Custom order: Heizung & Warmwasser first, then Wasser, then Sonstige Betriebskosten
+  // Custom order: Heizung, Warmwasser, Kaltwasser, then Sonstige Betriebskosten
   const order: Record<string, number> = {
     "Heizung & Warmwasser": 1,
-    "Heizung": 1,
-    "Wasser": 2,
-    "Kaltwasser": 2,
-    "Sonstige Betriebskosten": 3,
+    Heizung: 1,
+    Warmwasser: 2,
+    Kaltwasser: 3,
+    "Sonstige Betriebskosten": 4,
   }
   rows.sort((a, b) => {
     const orderA = order[a.category] ?? 999
