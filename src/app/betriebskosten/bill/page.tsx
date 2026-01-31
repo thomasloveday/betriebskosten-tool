@@ -9,18 +9,26 @@ import { KpiTile } from "@/components/KpiTile"
 import { CostCard } from "@/components/CostCard"
 import { SplitBar } from "@/components/SplitBar"
 import { CostOverviewCards } from "@/components/CostOverviewCards"
+import { DonutChartCard } from "@/components/dashboard/DonutChartCard"
+import { TopCostsCard } from "@/components/dashboard/TopCostsCard"
+import { VariabelVsFixCard } from "@/components/dashboard/VariabelVsFixCard"
+import { StatCard } from "@/components/dashboard/StatCard"
+import { PageHeader } from "@/components/dashboard/PageHeader"
+import { Sidebar } from "@/components/dashboard/Sidebar"
+import { BreakdownList } from "@/components/dashboard/BreakdownList"
 import { CostStatementComponent } from "@/components/CostStatement"
 import { Collapsible } from "@/components/ui/collapsible"
 import { BillEditForm } from "@/components/BillEditForm"
 import { ConsumptionContext } from "@/components/ConsumptionContext"
 import { billStore } from "@/lib/store"
 import { Bill, PartialBill } from "@/lib/schema"
-import { formatEur, formatMonthEur, formatDateRange, formatDate, formatPercent } from "@/lib/format"
+import { formatEur, formatMonthEur, formatDateRange, formatDate } from "@/lib/format"
 
 export default function BillPage() {
   const router = useRouter()
   const [bill, setBill] = useState<Bill | null>(null)
   const [viewMode, setViewMode] = useState<"yearly" | "monthly">("yearly")
+  const [showLoadingFallback, setShowLoadingFallback] = useState(false)
 
   const loadBill = () => {
     const storedBill = billStore.getBill()
@@ -33,13 +41,18 @@ export default function BillPage() {
 
   useEffect(() => {
     if (loadBill()) return
-    // No bill yet (e.g. after "Demo laden" – store may not be visible in same tick). Retry once.
     const t = setTimeout(() => {
       if (loadBill()) return
       router.push("/betriebskosten")
     }, 100)
     return () => clearTimeout(t)
   }, [router])
+
+  useEffect(() => {
+    if (bill) return
+    const fallbackTimer = setTimeout(() => setShowLoadingFallback(true), 1200)
+    return () => clearTimeout(fallbackTimer)
+  }, [bill])
 
   const handleFormSubmit = (update: PartialBill) => {
     try {
@@ -53,6 +66,29 @@ export default function BillPage() {
   }
 
   if (!bill) {
+    if (showLoadingFallback) {
+      return (
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-6 py-12">
+          <p className="text-sm text-neutral-600">
+            Keine Abrechnung geladen. Demo laden oder zur Startseite.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+              variant="default"
+              onClick={async () => {
+                await billStore.loadDemoBill()
+                if (billStore.getBill()) loadBill()
+              }}
+            >
+              Demo laden
+            </Button>
+            <Button variant="outline" onClick={() => router.push("/betriebskosten")}>
+              Zur Startseite
+            </Button>
+          </div>
+        </div>
+      )
+    }
     return (
       <div className="flex items-center justify-center py-12">
         <p className="text-muted-foreground">Lade Abrechnung...</p>
@@ -83,384 +119,203 @@ export default function BillPage() {
   // If costStatement exists, show detailed view; otherwise show simplified view
   const hasDetailedBreakdown = !!costStatement
 
+  // Kostenverteilung donut + Größte Kostenblöcke (fixed order: Heizung, Warmwasser, Kaltwasser, Sonstige)
+  const heizungForChart = costs.heating.annualEurTotal ?? 0
+  const warmwasserForChart = costs.warmWater?.annualEurTotal ?? 0
+  const kaltwasserForChart = costs.coldWater?.annualEurTotal ?? 0
+  const sonstigeForChart = costs.otherOperatingCostsAnnualEur ?? 0
+  const totalForCharts =
+    heizungForChart + warmwasserForChart + kaltwasserForChart + sonstigeForChart
+  const DONUT_COLORS = ["stroke-amber-400", "stroke-orange-400", "stroke-sky-400", "stroke-slate-400"]
+  const SEGMENT_BG_COLORS = ["bg-amber-400", "bg-orange-400", "bg-sky-400", "bg-slate-400"]
+  const donutSegments: { label: string; valueEur: number; percentage: number; color: string }[] = [
+    { label: "Heizung", valueEur: heizungForChart, percentage: totalForCharts > 0 ? (heizungForChart / totalForCharts) * 100 : 0, color: DONUT_COLORS[0] },
+    { label: "Warmwasser", valueEur: warmwasserForChart, percentage: totalForCharts > 0 ? (warmwasserForChart / totalForCharts) * 100 : 0, color: DONUT_COLORS[1] },
+    { label: "Kaltwasser", valueEur: kaltwasserForChart, percentage: totalForCharts > 0 ? (kaltwasserForChart / totalForCharts) * 100 : 0, color: DONUT_COLORS[2] },
+    { label: "Sonstige Betriebskosten", valueEur: sonstigeForChart, percentage: totalForCharts > 0 ? (sonstigeForChart / totalForCharts) * 100 : 0, color: DONUT_COLORS[3] },
+  ]
+
+  // Grundkosten / Verbrauchskosten for Heizung and Warmwasser (for Größte Kostenblöcke stacked bars)
+  const costAllocationForTop = attachments?.costAllocation
+  const heatingTotalForTop =
+    costStatement?.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")
+      ?.annualCostEur ?? costs.heating.annualEurTotal ?? 0
+  let heizungBaseEur = costs.heating.annualEurFixed ?? energy?.heating?.baseEur ?? null
+  let heizungVarEur = costs.heating.annualEurVariable ?? energy?.heating?.variableEur ?? null
+  if (costAllocationForTop?.heating && heatingTotalForTop > 0) {
+    const baseShare = costAllocationForTop.heating.baseSharePct ?? 50
+    const variableShare = costAllocationForTop.heating.variableSharePct ?? 50
+    heizungBaseEur = (heatingTotalForTop * baseShare) / 100
+    heizungVarEur = (heatingTotalForTop * variableShare) / 100
+  }
+  const wwTotalForTop = costs.warmWater?.annualEurTotal ?? energy?.warmWater?.totalEur ?? 0
+  let wwBaseEur = energy?.warmWater?.baseEur ?? null
+  let wwVarEur = energy?.warmWater?.variableEur ?? null
+  if (costAllocationForTop?.warmWater && wwTotalForTop > 0) {
+    const baseShare = costAllocationForTop.warmWater.baseSharePct ?? 50
+    const variableShare = costAllocationForTop.warmWater.variableSharePct ?? 50
+    wwBaseEur = (wwTotalForTop * baseShare) / 100
+    wwVarEur = (wwTotalForTop * variableShare) / 100
+  }
+  const topCostRows = donutSegments.map((s, i) => {
+    const base: { label: string; valueEur: number; percentage: number; colorClass: string; baseEur?: number | null; variableEur?: number | null } = {
+      label: s.label,
+      valueEur: s.valueEur,
+      percentage: s.percentage,
+      colorClass: SEGMENT_BG_COLORS[i % SEGMENT_BG_COLORS.length],
+    }
+    if (i === 0 && heizungBaseEur != null && heizungVarEur != null && s.valueEur > 0) {
+      base.baseEur = heizungBaseEur
+      base.variableEur = heizungVarEur
+    }
+    if (i === 1 && wwBaseEur != null && wwVarEur != null && s.valueEur > 0) {
+      base.baseEur = wwBaseEur
+      base.variableEur = wwVarEur
+    }
+    return base
+  })
+
+  const formatValueForCharts = (eur: number) =>
+    viewMode === "yearly" ? formatEur(eur) : formatMonthEur(eur / 12)
+  const chartTotalEur = viewMode === "yearly" ? totalForCharts : totalForCharts / 12
+  const chartTotalLabel = viewMode === "yearly" ? "pro Jahr" : "pro Monat"
+
+  // Variabel vs. Fix rows (percentages only): Heizung, Warmwasser, Kaltwasser
+  const variabelVsFixRows: { label: string; basePct: number; variablePct: number; colorClass: string }[] = []
+  const heatingTotalForVvF = costStatement?.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")?.annualCostEur ?? costs.heating.annualEurTotal ?? 0
+  if (heatingTotalForVvF > 0) {
+    let hBase = costs.heating.annualEurFixed ?? energy?.heating?.baseEur ?? 0
+    let hVar = costs.heating.annualEurVariable ?? energy?.heating?.variableEur ?? 0
+    if (costAllocationForTop?.heating) {
+      const baseShare = costAllocationForTop.heating.baseSharePct ?? 50
+      const variableShare = costAllocationForTop.heating.variableSharePct ?? 50
+      hBase = (heatingTotalForVvF * baseShare) / 100
+      hVar = (heatingTotalForVvF * variableShare) / 100
+    }
+    variabelVsFixRows.push({
+      label: "Heizung",
+      basePct: (hBase / heatingTotalForVvF) * 100,
+      variablePct: (hVar / heatingTotalForVvF) * 100,
+      colorClass: "bg-amber-400",
+    })
+  }
+  const wwTotalForVvF = costs.warmWater?.annualEurTotal ?? energy?.warmWater?.totalEur ?? 0
+  if (wwTotalForVvF > 0) {
+    let wBase = energy?.warmWater?.baseEur ?? 0
+    let wVar = energy?.warmWater?.variableEur ?? 0
+    if (costAllocationForTop?.warmWater) {
+      const baseShare = costAllocationForTop.warmWater.baseSharePct ?? 50
+      const variableShare = costAllocationForTop.warmWater.variableSharePct ?? 50
+      wBase = (wwTotalForVvF * baseShare) / 100
+      wVar = (wwTotalForVvF * variableShare) / 100
+    }
+    variabelVsFixRows.push({
+      label: "Warmwasser",
+      basePct: (wBase / wwTotalForVvF) * 100,
+      variablePct: (wVar / wwTotalForVvF) * 100,
+      colorClass: "bg-orange-400",
+    })
+  }
+  const cwTotalForVvF = costs.coldWater?.annualEurTotal ?? 0
+  if (cwTotalForVvF > 0) {
+    variabelVsFixRows.push({
+      label: "Kaltwasser",
+      basePct: 0,
+      variablePct: 100,
+      colorClass: "bg-sky-400",
+    })
+  }
+
+  const formatEurValue = (eur: number | null | undefined) =>
+    eur == null ? "—" : viewMode === "yearly" ? formatEur(eur) : formatMonthEur(eur / 12)
+  const headerSubtitle =
+    billingPeriodStart && billingPeriodEnd
+      ? formatDateRange(billingPeriodStart, billingPeriodEnd) + (meta.usageDays ? ` • ${meta.usageDays} Nutzungstage` : "")
+      : undefined
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-2 flex-1">
-          <h1 className="text-4xl font-bold">Abrechnung</h1>
-          <p className="text-muted-foreground">
-            Übersicht der Betriebskosten und Möglichkeit zur Korrektur der Werte.
-          </p>
-        </div>
-        {/* Toggle for Yearly/Monthly view */}
-        <div className="flex items-center gap-2 border rounded-lg p-1 bg-background">
-          <Button
-            variant={viewMode === "yearly" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("yearly")}
-            className="min-w-[80px]"
-          >
-            Pro Jahr
-          </Button>
-          <Button
-            variant={viewMode === "monthly" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("monthly")}
-            className="min-w-[80px]"
-          >
-            Pro Monat
-          </Button>
-        </div>
-      </div>
-
-      {/* Period info (without address/name) */}
-      {(billingPeriodStart || meta.usageDays) && (
-        <div className="text-sm text-muted-foreground">
-          {billingPeriodStart && billingPeriodEnd && (
-            <p>
-              Abrechnungszeitraum: {formatDateRange(billingPeriodStart, billingPeriodEnd)}
-              {meta.usageDays && ` • ${meta.usageDays} Nutzungstage`}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* KPI Tiles: Gesamtkosten, Vorauszahlungen, Saldo (or fallback to old KPIs) */}
-      {hasDetailedBreakdown && costStatement ? (
-        <div className="grid gap-4 md:grid-cols-3">
-          <KpiTile
-            label={viewMode === "yearly" ? "Gesamtkosten (Jahr)" : "Gesamtkosten (Monat)"}
-            value={
-              costStatement.grandTotalAnnualCostEur !== null &&
-              costStatement.grandTotalAnnualCostEur !== undefined
-                ? viewMode === "yearly"
-                  ? formatEur(costStatement.grandTotalAnnualCostEur)
-                  : formatMonthEur(costStatement.grandTotalAnnualCostEur / 12)
-                : viewMode === "yearly"
-                ? formatEur(costs.totalAnnualEur)
-                : formatMonthEur((costs.totalAnnualEur ?? 0) / 12)
-            }
-            description={viewMode === "yearly" ? "Gesamtbetrag pro Jahr" : "Durchschnittlicher Monatsbetrag"}
-          />
-          <KpiTile
-            label={viewMode === "yearly" ? "Vorauszahlungen (Jahr)" : "Vorauszahlungen (Monat)"}
-            value={
-              costStatement.grandTotalAnnualPrepaymentEur !== null &&
-              costStatement.grandTotalAnnualPrepaymentEur !== undefined
-                ? viewMode === "yearly"
-                  ? formatEur(costStatement.grandTotalAnnualPrepaymentEur)
-                  : formatMonthEur(costStatement.grandTotalAnnualPrepaymentEur / 12)
-                : "—"
-            }
-            description={viewMode === "yearly" ? "Gezahlte Vorauszahlungen (Jahr)" : "Durchschnittliche monatliche Vorauszahlung"}
-          />
-          <KpiTile
-            label={viewMode === "yearly" ? "Saldo (Jahr)" : "Saldo (Monat)"}
-            value={
-              costStatement.grandBalanceEur !== null &&
-              costStatement.grandBalanceEur !== undefined
-                ? viewMode === "yearly"
-                  ? formatEur(costStatement.grandBalanceEur)
-                  : formatMonthEur(costStatement.grandBalanceEur / 12)
-                : "—"
-            }
-            description={
-              costStatement.grandBalanceEur !== null &&
-              costStatement.grandBalanceEur !== undefined &&
-              costStatement.grandBalanceEur > 0
-                ? viewMode === "yearly" ? "Guthaben (Rückzahlung)" : "Guthaben pro Monat"
-                : viewMode === "yearly" ? "Nachzahlung" : "Nachzahlung pro Monat"
-            }
-            valueColor={
-              costStatement.grandBalanceEur !== null &&
-              costStatement.grandBalanceEur !== undefined
-                ? costStatement.grandBalanceEur > 0
-                  ? "green"
-                  : costStatement.grandBalanceEur < 0
-                  ? "red"
-                  : "default"
-                : "default"
-            }
-          />
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-3">
-          <KpiTile
-            label={viewMode === "yearly" ? "Jahresgesamt" : "Monatsdurchschnitt"}
-            value={viewMode === "yearly" ? formatEur(costs.totalAnnualEur) : formatMonthEur(monthlyEur)}
-            description={viewMode === "yearly" ? "Gesamtbetrag pro Jahr" : "Durchschnittlicher Monatsbetrag"}
-          />
-          <KpiTile
-            label={viewMode === "yearly" ? "Pro Monat" : "Abrechnungszeitraum"}
-            value={viewMode === "yearly" ? formatMonthEur(monthlyEur) : formatDateRange(meta.periodStart, meta.periodEnd)}
-            description={viewMode === "yearly" ? "Durchschnittlicher Monatsbetrag" : meta.livingAreaM2 ? `${meta.livingAreaM2} m² Wohnfläche` : undefined}
-          />
-          <KpiTile
-            label={viewMode === "yearly" ? "Abrechnungszeitraum" : ""}
-            value={viewMode === "yearly" ? formatDateRange(meta.periodStart, meta.periodEnd) : ""}
-            description={viewMode === "yearly" ? (meta.livingAreaM2 ? `${meta.livingAreaM2} m² Wohnfläche` : undefined) : undefined}
-          />
-        </div>
-      )}
-
-      {/* Overview at top - Visual components */}
-      <div className="space-y-6">
-        <h2 className="text-2xl font-semibold">Überblick</h2>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <CostOverviewCards bill={bill} costStatement={costStatement} viewMode={viewMode} />
-          <div className="space-y-6">
-            {heatingHasVariable && (() => {
-              // Use HEIZKOSTEN category total if available, otherwise fallback to costs.heating
-              const heatingCategory = costStatement?.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")
-              const heatingTotalForSplit = heatingCategory?.annualCostEur ?? costs.heating.annualEurTotal
-              
-              // Calculate 50/50 split if we have costAllocation, otherwise use existing split
-              const costAllocation = attachments?.costAllocation
-              let variableEur = costs.heating.annualEurVariable
-              let fixedEur = costs.heating.annualEurFixed
-              
-              if (costAllocation?.heating && heatingTotalForSplit) {
-                // Use 50/50 allocation from costAllocation
-                const baseShare = costAllocation.heating.baseSharePct ?? 50
-                const variableShare = costAllocation.heating.variableSharePct ?? 50
-                variableEur = (heatingTotalForSplit * variableShare) / 100
-                fixedEur = (heatingTotalForSplit * baseShare) / 100
+    <div className="min-h-screen bg-neutral-50/80">
+      <div className="flex gap-0">
+        <Sidebar />
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:max-w-6xl lg:px-8 lg:py-8">
+          <div className="space-y-8">
+            <PageHeader
+              title="Abrechnung"
+              subtitle={headerSubtitle}
+              actions={
+                <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white p-1">
+                  <Button
+                    variant={viewMode === "yearly" ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => setViewMode("yearly")}
+                    className="min-w-[80px] rounded-lg"
+                  >
+                    Pro Jahr
+                  </Button>
+                  <Button
+                    variant={viewMode === "monthly" ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => setViewMode("monthly")}
+                    className="min-w-[80px] rounded-lg"
+                  >
+                    Pro Monat
+                  </Button>
+                </div>
               }
+            />
 
-              return (
-                <SplitBar
-                  variableEur={variableEur}
-                  fixedEur={fixedEur}
-                  totalEur={heatingTotalForSplit}
-                  variableShare={heatingTotalForSplit && heatingTotalForSplit > 0 ? (variableEur ?? 0) / heatingTotalForSplit : costs.heating.variableShare}
-                  viewMode={viewMode}
-                  baseAllocation={costAllocation?.heating?.baseAllocation}
-                  variableAllocation={costAllocation?.heating?.variableAllocation}
-                />
-              )
-            })()}
-            
-            {/* Heizkosten breakdown - show immediately below SplitBar if available */}
-            {energy && attachments?.costStatement && (() => {
-              const heatingCategory = attachments.costStatement.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")
-              if (!heatingCategory || !heatingCategory.annualCostEur || heatingCategory.annualCostEur <= 0) {
-                return null
-              }
-              
-              // Define specific variables to avoid union type narrowing issues
-              const warm = energy.warmWater
-              const heat = energy.heating
-              
-              const heatingComponents = []
-              if (warm?.totalEur) {
-                heatingComponents.push({
-                  label: "Warmwasser",
-                  amount: warm.totalEur,
-                  color: "bg-blue-500",
-                })
-              }
-              if (heat?.totalEur) {
-                heatingComponents.push({
-                  label: "Heizung",
-                  amount: heat.totalEur,
-                  color: "bg-orange-500",
-                })
-              }
-              if (energy.ventilationHeat?.totalEur) {
-                heatingComponents.push({
-                  label: "Lüftungswärme",
-                  amount: energy.ventilationHeat.totalEur,
-                  color: "bg-purple-500",
-                })
-              }
-              
-              if (heatingComponents.length === 0) return null
-              
-              const heatingTotal = heatingCategory.annualCostEur
-              const formatEurValue = (annualEur: number | null | undefined) => {
-                if (annualEur === null || annualEur === undefined) return "—"
-                return viewMode === "monthly" ? formatMonthEur(annualEur / 12) : formatEur(annualEur)
-              }
-              const calculateSegment = (amount: number, total: number) => {
-                if (total === 0) return 0
-                return (amount / total) * 100
-              }
-              
-              // Helper to render component card with visual breakdown
-              const renderComponentCard = (
-                label: string,
-                totalEur: number,
-                percentage: number,
-                color: string,
-                baseEur?: number | null,
-                variableEur?: number | null,
-                consumption?: string | null,
-                unitLabel?: string
-              ) => {
-                const hasBreakdown = (baseEur !== null && baseEur !== undefined) || (variableEur !== null && variableEur !== undefined)
-                const basePercent = totalEur > 0 && baseEur ? (baseEur / totalEur) * 100 : 0
-                const variablePercent = totalEur > 0 && variableEur ? (variableEur / totalEur) * 100 : 0
+            {/* KPI row: Gesamtkosten, Heizung, Warmwasser, Kaltwasser */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
+                label={viewMode === "yearly" ? "Gesamtkosten (jährlich)" : "Gesamtkosten (Monat)"}
+                value={formatEurValue(costs.totalAnnualEur)}
+                description={viewMode === "yearly" ? "Gesamtbetrag pro Jahr" : "Durchschnittlicher Monatsbetrag"}
+              />
+              <StatCard
+                label="Heizung"
+                value={formatEurValue(costs.heating.annualEurTotal)}
+                description={viewMode === "yearly" ? "pro Jahr" : "pro Monat"}
+              />
+              <StatCard
+                label="Warmwasser"
+                value={formatEurValue(costs.warmWater?.annualEurTotal)}
+                description={viewMode === "yearly" ? "pro Jahr" : "pro Monat"}
+              />
+              <StatCard
+                label="Kaltwasser"
+                value={formatEurValue(costs.coldWater?.annualEurTotal)}
+                description={viewMode === "yearly" ? "pro Jahr" : "pro Monat"}
+              />
+            </div>
 
-                return (
-                  <div key={label} className="rounded-lg border-2 p-4 space-y-3 bg-card">
-                    {/* Header */}
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className={`h-5 w-5 rounded ${color}`} />
-                        <div>
-                          <h4 className="font-semibold text-base">{label}</h4>
-                          <p className="text-xs text-muted-foreground">
-                            {formatPercent(percentage / 100)} der Heizkosten
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-lg font-bold tabular-nums">{formatEurValue(totalEur)}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {viewMode === "yearly" ? "pro Jahr" : "pro Monat"}
-                        </p>
-                      </div>
-                    </div>
+            {/* Hero: Donut (2/3) + right column Variabel vs. Fix + Größte Kostenblöcke */}
+            {totalForCharts > 0 && (
+              <div className="grid gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                  <DonutChartCard
+                    title="Kostenverteilung"
+                    totalLabel={chartTotalLabel}
+                    totalEur={chartTotalEur}
+                    segments={donutSegments}
+                    viewMode={viewMode}
+                    formatValue={formatValueForCharts}
+                  />
+                </div>
+                <div className="flex flex-col gap-6">
+                  {variabelVsFixRows.length > 0 && (
+                    <VariabelVsFixCard title="Variabel vs. Fix" rows={variabelVsFixRows} />
+                  )}
+                  <TopCostsCard
+                    title="Größte Kostenblöcke"
+                    rows={topCostRows}
+                    formatValue={formatValueForCharts}
+                  />
+                </div>
+              </div>
+            )}
 
-                    {/* Visual percentage bar */}
-                    <div className="h-3 w-full rounded-full bg-secondary overflow-hidden">
-                      <div
-                        className={`h-full ${color} transition-all`}
-                        style={{ width: `${Math.min(percentage, 100)}%` }}
-                      />
-                    </div>
-
-                    {/* Breakdown: Grundkosten / Verbrauchskosten */}
-                    {hasBreakdown && (
-                      <div className="pt-2 space-y-2 border-t">
-                        <div className="text-xs font-medium text-muted-foreground mb-2">Aufteilung:</div>
-                        <div className="space-y-2">
-                          {baseEur !== null && baseEur !== undefined && baseEur > 0 && (
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs">
-                                <span className="text-muted-foreground">Grundkosten (nach Fläche):</span>
-                                <span className="font-medium tabular-nums">{formatEurValue(baseEur)}</span>
-                              </div>
-                              <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
-                                <div
-                                  className="h-full bg-gray-400"
-                                  style={{ width: `${(baseEur / totalEur) * 100}%` }}
-                                />
-                              </div>
-                            </div>
-                          )}
-                          {variableEur !== null && variableEur !== undefined && variableEur > 0 && (
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs">
-                                <span className="text-muted-foreground">Verbrauchskosten:</span>
-                                <span className="font-medium tabular-nums">{formatEurValue(variableEur)}</span>
-                              </div>
-                              <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
-                                <div
-                                  className="h-full bg-green-500"
-                                  style={{ width: `${(variableEur / totalEur) * 100}%` }}
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Consumption info */}
-                    {consumption && (
-                      <div className="pt-2 border-t text-xs text-muted-foreground">
-                        <span className="font-medium">Verbrauch: </span>
-                        <span className="tabular-nums">{consumption}</span>
-                        {unitLabel && <span> {unitLabel}</span>}
-                      </div>
-                    )}
-                  </div>
-                )
-              }
-
-              return (
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Zusammensetzung der Heizkosten</CardTitle>
-                    <div className="text-sm text-muted-foreground">
-                      Gesamt: <span className="font-semibold tabular-nums">{formatEurValue(heatingTotal)}</span>
-                      {viewMode === "yearly" ? " pro Jahr" : " pro Monat"}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {/* Overall visual bar showing proportions */}
-                    <div className="space-y-2">
-                      <div className="h-6 w-full rounded-lg bg-secondary overflow-hidden flex">
-                        {heatingComponents.map((comp, idx) => {
-                          const percentage = calculateSegment(comp.amount, heatingTotal)
-                          return (
-                            <div
-                              key={idx}
-                              className={`${comp.color} transition-all flex items-center justify-center`}
-                              style={{ width: `${percentage}%` }}
-                              title={`${comp.label}: ${formatEurValue(comp.amount)}`}
-                            >
-                              {percentage >= 12 && (
-                                <span className="text-xs font-semibold text-white px-1">
-                                  {formatPercent(percentage / 100)}
-                                </span>
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Individual component cards */}
-                    <div className="space-y-3 pt-2">
-                      {heatingComponents.map((comp, idx) => {
-                        const percentage = calculateSegment(comp.amount, heatingTotal)
-                        
-                        // Use specific variables for each component type to avoid union type issues
-                        let consumption: string | null = null
-                        let unitLabel: string | undefined
-                        let baseEur: number | null | undefined
-                        let variableEur: number | null | undefined
-                        
-                        if (comp.label === "Warmwasser") {
-                          // Only read from warm for Warmwasser
-                          if (warm?.consumptionM3 != null) {
-                            consumption = warm.consumptionM3.toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-                          }
-                          unitLabel = "m³"
-                          baseEur = warm?.baseEur
-                          variableEur = warm?.variableEur
-                        } else if (comp.label === "Heizung") {
-                          // Only read from heat for Heizung
-                          if (heat?.consumptionUnits != null) {
-                            consumption = heat.consumptionUnits.toLocaleString("de-DE")
-                          }
-                          unitLabel = "Einheiten"
-                          baseEur = heat?.baseEur
-                          variableEur = heat?.variableEur
-                        }
-
-                        return renderComponentCard(
-                          comp.label,
-                          comp.amount,
-                          percentage,
-                          comp.color,
-                          baseEur,
-                          variableEur,
-                          consumption ?? undefined,
-                          unitLabel
-                        )
-                      })}
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })()}
-          </div>
-        </div>
-        
-        {/* Consumption context comparisons - show below overview section */}
+            <div className="space-y-6">
+        {/* Consumption context comparisons */}
         {energy && (() => {
           const warm = energy.warmWater
           const heat = energy.heating
@@ -502,14 +357,20 @@ export default function BillPage() {
 
       {/* Detailed breakdown */}
       {hasDetailedBreakdown && costStatement ? (
-        <CostStatementComponent
-          costStatement={costStatement}
-          buildingAreaM2Total={meta.buildingAreaM2Total}
-          unitAreaM2={meta.unitAreaM2}
-          viewMode={viewMode}
-          energyBreakdown={energy ?? null}
-          costAllocation={attachments?.costAllocation ?? null}
-        />
+        <>
+          {costStatement.sections && costStatement.sections.length > 0 && (
+            <BreakdownList costStatement={costStatement} viewMode={viewMode} />
+          )}
+          <CostStatementComponent
+            costStatement={costStatement}
+            buildingAreaM2Total={meta.buildingAreaM2Total}
+            unitAreaM2={meta.unitAreaM2}
+            viewMode={viewMode}
+            energyBreakdown={energy ?? null}
+            costAllocation={attachments?.costAllocation ?? null}
+            hideSections={!!(costStatement.sections && costStatement.sections.length > 0)}
+          />
+        </>
       ) : (
         // Simplified view (fallback when no detailed breakdown)
         <>
@@ -600,15 +461,19 @@ export default function BillPage() {
       <Collapsible
         title="Werte prüfen und korrigieren"
         description="Falls etwas falsch erkannt wurde, kannst du es hier ändern."
+        appearance="dashboard"
       >
         <BillEditForm bill={bill} onSubmit={handleFormSubmit} />
       </Collapsible>
 
       {/* CTA to Calculator */}
       <div className="flex justify-end">
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="rounded-xl">
           <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
         </Button>
+      </div>
+        </div>
+      </main>
       </div>
     </div>
   )

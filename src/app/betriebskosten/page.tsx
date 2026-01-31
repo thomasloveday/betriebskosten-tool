@@ -37,12 +37,15 @@ export default function HomePage() {
     setError(errorMessage)
   }
 
-  const handleLoadDemo = () => {
+  const handleLoadDemo = async () => {
     setError(null)
     try {
-      billStore.loadDemoBill()
-      // Full navigation so the bill page mounts with localStorage already set
-      window.location.href = "/betriebskosten/bill"
+      await billStore.loadDemoBill()
+      if (billStore.getBill()) {
+        router.push("/betriebskosten/bill")
+      } else {
+        setError("Demo konnte nicht geladen werden. Bitte versuche es erneut.")
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Demo-Abrechnung konnte nicht geladen werden."
