@@ -1,7 +1,28 @@
 "use client"
 
+import { Bath, Droplets, GlassWater, Thermometer } from "lucide-react"
 import { PanelCard, PanelCardContent, PanelCardHeader, PanelCardTitle } from "./PanelCard"
+import { SourceLink } from "@/components/SourceLink"
 import { cn } from "@/lib/utils"
+import type { ConsumptionComparison } from "@/lib/consumptionContext"
+import { formatValueWithUnit } from "@/lib/consumptionContext"
+
+const iconClass = "h-4 w-4 flex-shrink-0 text-muted-foreground"
+
+function getComparisonIcon(iconName?: string) {
+  switch (iconName) {
+    case "Bath":
+      return <Bath className={iconClass} />
+    case "Droplets":
+      return <Droplets className={iconClass} />
+    case "GlassWater":
+      return <GlassWater className={iconClass} />
+    case "Thermometer":
+      return <Thermometer className={iconClass} />
+    default:
+      return null
+  }
+}
 
 export interface TopCostRow {
   label: string
@@ -12,6 +33,8 @@ export interface TopCostRow {
   baseEur?: number | null
   /** Verbrauchskosten (variable) – when set with baseEur, show stacked bar and breakdown text */
   variableEur?: number | null
+  /** Optional "Was bedeutet das in der Praxis?" comparisons (Heizung, Warmwasser, Kaltwasser) */
+  consumptionContext?: ConsumptionComparison[]
 }
 
 interface TopCostsCardProps {
@@ -150,6 +173,35 @@ export function TopCostsCard({
                     </span>
                   )}
                 </div>
+                {row.consumptionContext && row.consumptionContext.length > 0 && (
+                  <div className="rounded-md border border-muted/50 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                    <p className="mb-2 font-medium text-muted-foreground">
+                      Was bedeutet das in der Praxis?
+                    </p>
+                    <ul className="space-y-1.5" role="list">
+                      {row.consumptionContext.map((comp, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted/60">
+                            {getComparisonIcon(comp.icon)}
+                          </div>
+                          <span className="min-w-0 flex-1">
+                            <span className="tabular-nums font-medium text-foreground/90">
+                              {formatValueWithUnit(comp)}
+                            </span>
+                            {" — "}
+                            <span className="text-muted-foreground">{comp.description}</span>
+                            {comp.sourceId && (
+                              <>
+                                {" "}
+                                <SourceLink sourceId={comp.sourceId} className="inline-flex" />
+                              </>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </li>
             )
           })}

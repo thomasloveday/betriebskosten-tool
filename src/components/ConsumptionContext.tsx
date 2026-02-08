@@ -5,7 +5,7 @@ import { Droplets, Waves, Bath, ShowerHead, Flame, TrendingUp, TrendingDown, Min
 import {
   getColdWaterComparisons,
   getWarmWaterComparisons,
-  getHeatingComparisons,
+  formatValueWithUnit,
 } from "@/lib/consumptionContext"
 
 interface ConsumptionContextProps {
@@ -60,9 +60,8 @@ export function ConsumptionContext({
     comparisons = getColdWaterComparisons(consumptionM3)
   } else if (type === "warmWater" && consumptionM3 != null && consumptionM3 > 0) {
     comparisons = getWarmWaterComparisons(consumptionM3)
-  } else if (type === "heating" && consumptionUnits != null && consumptionUnits > 0) {
-    comparisons = getHeatingComparisons(consumptionUnits, livingAreaM2 ?? null)
   }
+  // Heating: no consumption context (metering units are not kWh; comparisons removed)
 
   if (comparisons.length === 0) {
     return null
@@ -87,11 +86,8 @@ export function ConsumptionContext({
           {comparisons.map((comp, idx) => {
             const compType = getComparisonType(comp.description)
             const icon = getIcon(comp.label, type)
-            
-            // Extract the main number from description for visual emphasis
-            const numberMatch = comp.description.match(/(\d+[.,]?\d*)/)
-            const mainNumber = numberMatch ? numberMatch[1] : null
-            
+            const valueWithUnit = formatValueWithUnit(comp)
+
             // For comparisons with averages, create a visual bar
             const hasComparison = comp.description.includes("Durchschnitt") || 
                                   comp.description.includes("Vergleich")
@@ -114,11 +110,9 @@ export function ConsumptionContext({
                   )}
                   <div className="flex-1 space-y-2">
                     <div className="flex items-baseline gap-2 flex-wrap">
-                      {mainNumber && (
-                        <span className="text-2xl font-bold tabular-nums text-foreground">
-                          {mainNumber}
-                        </span>
-                      )}
+                      <span className="text-2xl font-bold tabular-nums text-foreground">
+                        {valueWithUnit}
+                      </span>
                       {compType === "above" && (
                         <TrendingUp className="h-4 w-4 text-orange-500" />
                       )}

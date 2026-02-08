@@ -186,6 +186,27 @@ export const sources: Source[] = [
     topicDe: "BDEW Trinkwasserverwendung 2023",
     value: "36% Baden/Duschen/Körperpflege, 27% Toilette, 12% Wäsche, 6% Geschirrspülen, 6% Raumreinigung/Garten, 9% Kleingewerbe, 4% Essen/Trinken",
     url: "https://de.statista.com/statistik/daten/studie/12351/umfrage/trinkwasserverwendung-in-deutschen-haushalten/"
+  },
+  {
+    id: "heizspiegel-2025",
+    topic: "Heizspiegel 2025 (co2online / Deutscher Mieterbund)",
+    topicDe: "Heizspiegel 2025",
+    value: "Durchschn. Heiz- und Warmwasserkosten ~17 EUR/m²/Jahr (Fernwärme, MFH)",
+    url: "https://www.heizspiegel.de/"
+  },
+  {
+    id: "warmwasserspiegel-avg",
+    topic: "German average warm water consumption per person",
+    topicDe: "Durchschnittlicher Warmwasserverbrauch",
+    value: "Warmwasserverbrauch ~33 L/Tag pro Person (BDEW 2023)",
+    url: "https://www.warmwasserspiegel.de/verbrauch-pruefen/"
+  },
+  {
+    id: "bdew-water-total-avg",
+    topic: "German average total water consumption per person",
+    topicDe: "Durchschnittlicher Wasserverbrauch gesamt",
+    value: "~121 L/Tag gesamt pro Person (BDEW 2023); davon ~33 L Warmwasser → ~88 L Kaltwasser",
+    url: "https://www.bdew.de/presse/presseinformationen/zahl-der-woche-121-liter-leitungswasser/"
   }
 ];
 

@@ -1,9 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { UploadCard } from "@/components/UploadCard"
 import { ErrorBanner } from "@/components/ErrorBanner"
 import { billStore } from "@/lib/store"
@@ -38,7 +36,7 @@ export default function HomePage() {
     setError(errorMessage)
   }
 
-  const handleLoadDemo = async () => {
+  const handleLoadDemo = useCallback(async () => {
     setError(null)
     setIsLoadingDemo(true)
     try {
@@ -56,7 +54,7 @@ export default function HomePage() {
     } finally {
       setIsLoadingDemo(false)
     }
-  }
+  }, [router])
 
   const handleContinueWithoutUpload = () => {
     setError(null)
@@ -101,28 +99,18 @@ export default function HomePage() {
         />
       )}
 
-      {/* Upload Card */}
-      <UploadCard onFileSelect={handleFileSelect} onError={handleError} />
+      {/* Note: Upload not yet functional – use Demo-Abrechnung */}
+      <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <strong>Hinweis:</strong> Der Upload eigener Dateien funktioniert noch nicht. Bitte nutze die <strong>Demo-Abrechnung laden</strong>-Option.
+      </p>
 
-      {/* Demo Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Ohne Datei testen</CardTitle>
-          <CardDescription>
-            Beispielwerte, um den Ablauf zu sehen (ideal für Präsentationen).
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button
-            type="button"
-            onClick={handleLoadDemo}
-            disabled={isLoadingDemo}
-            aria-busy={isLoadingDemo}
-          >
-            {isLoadingDemo ? "Lade…" : "Demo-Abrechnung laden"}
-          </Button>
-        </CardContent>
-      </Card>
+      {/* Upload Card (with Demo-Abrechnung laden next to upload) */}
+      <UploadCard
+        onFileSelect={handleFileSelect}
+        onError={handleError}
+        onLoadDemo={handleLoadDemo}
+        isLoadingDemo={isLoadingDemo}
+      />
 
       {/* Privacy Note */}
       <div className="text-center">

@@ -23,9 +23,9 @@ export function SourceLink({ sourceId, label, className = "" }: SourceLinkProps)
   const hasUrl = source.url != null && source.url !== ""
 
   const tooltipContent = (
-    <div className="space-y-1.5 text-left">
-      <p className="font-medium text-popover-foreground whitespace-nowrap">{source.topicDe}</p>
-      <p className="text-sm text-muted-foreground leading-snug">{source.value}</p>
+    <div className="space-y-1.5 text-left min-w-0">
+      <p className="font-medium text-popover-foreground">{source.topicDe}</p>
+      <p className="text-sm text-muted-foreground leading-snug break-words">{source.value}</p>
     </div>
   )
 
@@ -33,7 +33,7 @@ export function SourceLink({ sourceId, label, className = "" }: SourceLinkProps)
     return (
       <Tooltip
         content={tooltipContent}
-        className="max-w-sm px-4 py-3 rounded-lg shadow-lg border border-border/50"
+        className="min-w-[18rem] max-w-2xl px-4 py-3 rounded-lg shadow-lg border border-border/50"
       >
         <a
           href={source.url!}

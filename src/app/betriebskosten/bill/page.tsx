@@ -19,8 +19,12 @@ import { BreakdownList } from "@/components/dashboard/BreakdownList"
 import { CostStatementComponent } from "@/components/CostStatement"
 import { Collapsible } from "@/components/ui/collapsible"
 import { BillEditForm } from "@/components/BillEditForm"
-import { ConsumptionContext } from "@/components/ConsumptionContext"
 import { billStore } from "@/lib/store"
+import {
+  getColdWaterComparisons,
+  getWarmWaterComparisons,
+  getHeatingComparisons,
+} from "@/lib/consumptionContext"
 import { Bill, PartialBill } from "@/lib/schema"
 import { formatEur, formatMonthEur, formatDateRange, formatDate } from "@/lib/format"
 
@@ -158,7 +162,15 @@ export default function BillPage() {
     wwVarEur = (wwTotalForTop * variableShare) / 100
   }
   const topCostRows = donutSegments.map((s, i) => {
-    const base: { label: string; valueEur: number; percentage: number; colorClass: string; baseEur?: number | null; variableEur?: number | null } = {
+    const base: {
+      label: string
+      valueEur: number
+      percentage: number
+      colorClass: string
+      baseEur?: number | null
+      variableEur?: number | null
+      consumptionContext?: ReturnType<typeof getColdWaterComparisons>
+    } = {
       label: s.label,
       valueEur: s.valueEur,
       percentage: s.percentage,
@@ -171,6 +183,18 @@ export default function BillPage() {
     if (i === 1 && wwBaseEur != null && wwVarEur != null && s.valueEur > 0) {
       base.baseEur = wwBaseEur
       base.variableEur = wwVarEur
+    }
+    // Embed consumption context per row: Heizung (0, cost/m² incl. WW), Warmwasser (1), Kaltwasser (2)
+    const livingAreaM2 = meta.unitAreaM2 ?? meta.livingAreaM2
+    const warmWaterCostEur = costs.warmWater?.annualEurTotal ?? energy?.warmWater?.totalEur ?? 0
+    if (i === 0 && heatingTotalForTop > 0 && livingAreaM2 != null && livingAreaM2 > 0) {
+      base.consumptionContext = getHeatingComparisons(heatingTotalForTop, warmWaterCostEur, livingAreaM2)
+    }
+    if (i === 1 && energy?.warmWater?.consumptionM3 != null && energy.warmWater.consumptionM3 > 0) {
+      base.consumptionContext = getWarmWaterComparisons(energy.warmWater.consumptionM3)
+    }
+    if (i === 2 && energy?.coldWater?.consumptionM3 != null && energy.coldWater.consumptionM3 > 0) {
+      base.consumptionContext = getColdWaterComparisons(energy.coldWater.consumptionM3)
     }
     return base
   })
@@ -316,46 +340,7 @@ export default function BillPage() {
               </div>
             )}
 
-            <div className="space-y-6">
-        {/* Consumption context comparisons */}
-        {energy && (() => {
-          const warm = energy.warmWater
-          const heat = energy.heating
-          const cold = energy.coldWater
-          
-          // Only show if we have at least one consumption value
-          const hasConsumption = 
-            (cold?.consumptionM3 != null && cold.consumptionM3 > 0) ||
-            (warm?.consumptionM3 != null && warm.consumptionM3 > 0) ||
-            (heat?.consumptionUnits != null && heat.consumptionUnits > 0)
-          
-          if (!hasConsumption) return null
-          
-          return (
-            <div className="space-y-3">
-              {cold?.consumptionM3 != null && cold.consumptionM3 > 0 && (
-                <ConsumptionContext
-                  type="coldWater"
-                  consumptionM3={cold.consumptionM3}
-                />
-              )}
-              {warm?.consumptionM3 != null && warm.consumptionM3 > 0 && (
-                <ConsumptionContext
-                  type="warmWater"
-                  consumptionM3={warm.consumptionM3}
-                />
-              )}
-              {heat?.consumptionUnits != null && heat.consumptionUnits > 0 && (
-                <ConsumptionContext
-                  type="heating"
-                  consumptionUnits={heat.consumptionUnits}
-                  livingAreaM2={meta.livingAreaM2 ?? null}
-                />
-              )}
             </div>
-          )
-        })()}
-      </div>
 
       {/* Detailed breakdown */}
       {hasDetailedBreakdown && costStatement ? (
@@ -474,7 +459,6 @@ export default function BillPage() {
           <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
         </Button>
       </div>
-        </div>
       </main>
       </div>
     </div>

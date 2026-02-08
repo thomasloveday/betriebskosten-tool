@@ -23,7 +23,7 @@ export function Tooltip({ children, content, className }: TooltipProps) {
         <div
           className={cn(
             "absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 rounded-md bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md",
-            "max-w-xs",
+            !className?.includes("max-w") && "max-w-md",
             className
           )}
         >

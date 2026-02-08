@@ -138,15 +138,13 @@ export function DonutChartCard({
                         aria-hidden
                       />
                       <span className="text-neutral-600 truncate">{seg.label}</span>
-                    </span>
-                    <div className="flex flex-shrink-0 items-center gap-3 tabular-nums">
-                      <span className="font-medium text-neutral-900">
-                        {seg.valueEur > 0 ? formatValue(seg.valueEur) : "–"}
-                      </span>
-                      <span className="w-10 text-right text-neutral-400">
+                      <span className="flex-shrink-0 tabular-nums text-neutral-400">
                         {seg.percentage > 0 ? formatPercent(seg.percentage / 100) : "–"}
                       </span>
-                    </div>
+                    </span>
+                    <span className="flex-shrink-0 font-medium tabular-nums text-neutral-900">
+                      {seg.valueEur > 0 ? formatValue(seg.valueEur) : "–"}
+                    </span>
                   </li>
                 )
               })}

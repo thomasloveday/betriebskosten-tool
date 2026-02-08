@@ -11,9 +11,12 @@ type UploadState = "idle" | "uploading" | "success" | "error"
 interface UploadCardProps {
   onFileSelect: (file: File) => Promise<void>
   onError: (error: string) => void
+  /** Optional: show "Demo-Abrechnung laden" next to upload (same card) */
+  onLoadDemo?: () => Promise<void>
+  isLoadingDemo?: boolean
 }
 
-export function UploadCard({ onFileSelect, onError }: UploadCardProps) {
+export function UploadCard({ onFileSelect, onError, onLoadDemo, isLoadingDemo }: UploadCardProps) {
   const [state, setState] = useState<UploadState>("idle")
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -97,6 +100,15 @@ export function UploadCard({ onFileSelect, onError }: UploadCardProps) {
     setState("idle")
   }
 
+  const handleDemoClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      onLoadDemo?.()
+    },
+    [onLoadDemo]
+  )
+
   return (
     <Card>
       <CardHeader>
@@ -130,9 +142,21 @@ export function UploadCard({ onFileSelect, onError }: UploadCardProps) {
               <p className="text-xs text-muted-foreground mb-4">
                 Maximale Größe: {MAX_FILE_SIZE / (1024 * 1024)}MB
               </p>
-              <Button onClick={handleSelectFile} variant="outline">
-                Datei auswählen
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button onClick={handleSelectFile} variant="outline">
+                  Datei auswählen
+                </Button>
+                {onLoadDemo && (
+                  <Button
+                    type="button"
+                    onClick={handleDemoClick}
+                    disabled={isLoadingDemo}
+                    aria-busy={isLoadingDemo}
+                  >
+                    {isLoadingDemo ? "Lade…" : "Demo-Abrechnung laden"}
+                  </Button>
+                )}
+              </div>
             </>
           )}
 
