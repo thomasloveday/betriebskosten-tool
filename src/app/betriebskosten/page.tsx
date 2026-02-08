@@ -85,14 +85,25 @@ export default function HomePage() {
           Lade deine Betriebskostenabrechnung hoch und sieh, welche
           Verhaltensänderungen deine Kosten wirklich senken können.
         </p>
-        <p className="text-sm text-muted-foreground">
-          Viele Kosten sind nicht vollständig verbrauchsabhängig. Wir zeigen dir
-          den Unterschied.
-        </p>
       </div>
 
-      {/* Model scope info */}
-      <ModelScopeInfo variant="full" />
+      {/* Steps hint */}
+      <div className="flex items-center justify-center gap-3 text-sm text-neutral-500">
+        <span className="flex items-center gap-1.5">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-neutral-600">1</span>
+          Abrechnung hochladen
+        </span>
+        <span className="text-neutral-300" aria-hidden>{"\u2192"}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-neutral-600">2</span>
+          Abrechnung verstehen
+        </span>
+        <span className="text-neutral-300" aria-hidden>{"\u2192"}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-neutral-600">3</span>
+          Sparpotenzial berechnen
+        </span>
+      </div>
 
       {/* Error Banner */}
       {error && (
@@ -103,26 +114,18 @@ export default function HomePage() {
         />
       )}
 
-      {/* Note: Upload not yet functional – use Demo-Abrechnung */}
-      <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <strong>Hinweis:</strong> Der Upload eigener Dateien funktioniert noch nicht. Bitte nutze die <strong>Demo-Abrechnung laden</strong>-Option.
-      </p>
-
       {/* Upload Card (with Demo-Abrechnung laden next to upload) */}
       <UploadCard
         onFileSelect={handleFileSelect}
         onError={handleError}
         onLoadDemo={handleLoadDemo}
         isLoadingDemo={isLoadingDemo}
+        notice="Der Upload eigener Dateien funktioniert noch nicht. Bitte nutze die Demo-Abrechnung laden-Option."
+        privacyNote="Deine Datei wird nur zur Auswertung verarbeitet. Du kannst alle Daten jederzeit löschen."
       />
 
-      {/* Privacy Note */}
-      <div className="text-center">
-        <p className="text-xs text-muted-foreground">
-          Deine Datei wird nur zur Auswertung verarbeitet. Du kannst alle Daten
-          jederzeit löschen.
-        </p>
-      </div>
+      {/* Model scope info */}
+      <ModelScopeInfo variant="compact" />
     </div>
   )
 }

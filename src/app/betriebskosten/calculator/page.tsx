@@ -25,7 +25,6 @@ import { calculateScenarioA } from "@/lib/calculator/scenarioA"
 import type { ScenarioAInputs } from "@/lib/calculator/scenarioA.types"
 import { formatEur, formatMonthEur, formatM3 } from "@/lib/format"
 import { modelConstants, modelAssumptions } from "@/lib/sources-and-assumptions"
-import { Tooltip } from "@/components/ui/tooltip"
 import { ModelScopeInfo } from "@/components/ModelScopeInfo"
 
 // Scenario A defaults (workbook example: baseline 8 min Warm 7/week, scenario 6 min Kühl 5/week)
@@ -168,11 +167,6 @@ export default function CalculatorPage() {
       </div>
     )
   }
-
-  // Heating fixed (for cost card)
-  const heatingFixed =
-    bill.costs.heating.annualEurFixed ??
-    bill.costs.heating.annualEurTotal * (1 - (bill.costs.heating.variableShare ?? 0.6))
 
   // Consumption data
   const wwM3Base = savings.scenarioA?.warmWaterM3Baseline ?? null
@@ -394,25 +388,6 @@ export default function CalculatorPage() {
                 </div>
               </li>
 
-              {/* Heizung (Grundkosten) */}
-              <li className="space-y-1.5 pt-2 border-t border-neutral-100">
-                <div className="flex items-center justify-between text-sm text-neutral-500">
-                  <Tooltip
-                    content="Flächenbasierte Heizkosten, die unabhängig vom Verbrauch verteilt werden. Diese ändern sich nicht durch Verhaltensänderungen."
-                  >
-                    <span className="flex items-center gap-2 cursor-help">
-                      <span className="h-3 w-3 shrink-0 rounded-full bg-neutral-300" aria-hidden />
-                      Heizung (Grundkosten)
-                      <svg className="h-3.5 w-3.5 text-neutral-400" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-                        <path fillRule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM9 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM7 8a1 1 0 0 1 2 0v3a1 1 0 1 1-2 0V8Z" clipRule="evenodd" />
-                      </svg>
-                    </span>
-                  </Tooltip>
-                  <span className="tabular-nums">
-                    {costView === "yearly" ? formatEur(heatingFixed) : formatMonthEur(heatingFixed / 12)}
-                  </span>
-                </div>
-              </li>
             </ul>
           </PanelCardContent>
         </PanelCard>

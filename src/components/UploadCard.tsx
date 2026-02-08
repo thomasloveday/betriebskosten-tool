@@ -14,9 +14,13 @@ interface UploadCardProps {
   /** Optional: show "Demo-Abrechnung laden" next to upload (same card) */
   onLoadDemo?: () => Promise<void>
   isLoadingDemo?: boolean
+  /** Optional inline notice shown below the card description (e.g. upload-not-ready hint). */
+  notice?: string
+  /** Optional privacy note shown at the bottom of the card. */
+  privacyNote?: string
 }
 
-export function UploadCard({ onFileSelect, onError, onLoadDemo, isLoadingDemo }: UploadCardProps) {
+export function UploadCard({ onFileSelect, onError, onLoadDemo, isLoadingDemo, notice, privacyNote }: UploadCardProps) {
   const [state, setState] = useState<UploadState>("idle")
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -116,6 +120,11 @@ export function UploadCard({ onFileSelect, onError, onLoadDemo, isLoadingDemo }:
         <CardDescription>
           PDF oder Foto (JPG/PNG). Wir extrahieren nur relevante Zahlen.
         </CardDescription>
+        {notice && (
+          <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            {notice}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Drag & Drop Area */}
@@ -145,6 +154,13 @@ export function UploadCard({ onFileSelect, onError, onLoadDemo, isLoadingDemo }:
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button onClick={handleSelectFile} variant="outline">
                   Datei auswählen
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleTakePhoto}
+                >
+                  Foto aufnehmen
                 </Button>
                 {onLoadDemo && (
                   <Button
@@ -204,18 +220,11 @@ export function UploadCard({ onFileSelect, onError, onLoadDemo, isLoadingDemo }:
             className="hidden"
           />
         </div>
-
-        {/* Secondary action: Take photo */}
-        <div className="flex justify-center">
-          <Button
-            variant="ghost"
-            onClick={handleTakePhoto}
-            disabled={state === "uploading"}
-            className="text-sm"
-          >
-            Foto aufnehmen
-          </Button>
-        </div>
+        {privacyNote && (
+          <p className="pt-4 mt-4 border-t border-neutral-100 text-center text-xs text-muted-foreground">
+            {privacyNote}
+          </p>
+        )}
       </CardContent>
     </Card>
   )
