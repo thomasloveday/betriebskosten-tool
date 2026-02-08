@@ -7,7 +7,7 @@ import { SourceLink } from "@/components/SourceLink"
 import { CostStatement } from "@/lib/schema"
 import { formatEur, formatMonthEur } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { getMieterbundAvgEurPerM2Month } from "@/lib/consumptionContext"
+import { getMieterbundAvgEurPerM2Month, MIETERBUND_FALLBACK_AVG_EUR_PER_M2_MONTH } from "@/lib/consumptionContext"
 
 /** Format EUR/m² value for display (monthly or yearly) */
 function formatEurPerM2(eurPerM2Month: number, viewMode: "yearly" | "monthly"): string {
@@ -96,6 +96,13 @@ function BreakdownSection({ title, items, formatEurValue, viewMode, initialOpen,
           const itemEur = item.unitShareEur ?? item.totalCostEur ?? 0
           const userEurPerM2Month = livingAreaM2! > 0 ? itemEur / 12 / livingAreaM2! : null
           const avgEurPerM2Month = getMieterbundAvgEurPerM2Month(item.label)
+          const avgForColor = avgEurPerM2Month ?? MIETERBUND_FALLBACK_AVG_EUR_PER_M2_MONTH
+          const colorClass =
+            userEurPerM2Month != null
+              ? userEurPerM2Month > avgForColor
+                ? "text-red-600 font-medium"
+                : "text-emerald-600 font-medium"
+              : "text-neutral-500"
           return (
             <li
               key={itemIndex}
@@ -105,18 +112,7 @@ function BreakdownSection({ title, items, formatEurValue, viewMode, initialOpen,
               <span className="text-sm font-medium tabular-nums text-neutral-900 text-right min-w-[72px]">
                 {formatEurValue(item.unitShareEur ?? item.totalCostEur)}
               </span>
-              <span
-                className={cn(
-                  "text-xs tabular-nums text-right min-w-[80px]",
-                  avgEurPerM2Month != null && userEurPerM2Month != null
-                    ? userEurPerM2Month > avgEurPerM2Month * 1.2
-                      ? "text-red-600 font-medium"
-                      : userEurPerM2Month < avgEurPerM2Month * 0.8
-                        ? "text-emerald-600 font-medium"
-                        : "text-neutral-500"
-                    : "text-neutral-500"
-                )}
-              >
+              <span className={cn("text-xs tabular-nums text-right min-w-[80px]", colorClass)}>
                 {userEurPerM2Month != null ? formatEurPerM2(userEurPerM2Month, viewMode) : "—"}
               </span>
               <span className="text-xs tabular-nums text-neutral-500 text-right min-w-[80px]">

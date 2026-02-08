@@ -59,6 +59,10 @@ export const MIETERBUND_AVERAGES_EUR_PER_M2_MONTH: { keyword: RegExp | string; v
   { keyword: /hauswart/i, value: 0.21 },
   { keyword: /antenne|kabel|gemeinschaftsantenne/i, value: 0.07 },
   { keyword: /sonstige|ungeziefer|winterdienst|wartung|brandschutz|dachrinnen/i, value: 0.07 },
+  { keyword: /niederschlag|niederschlagswasser/i, value: 0.04 },
+  { keyword: /gebäudeversicherung|gebaeudeversicherung/i, value: 0.1 },
+  { keyword: /schnee|glatteis/i, value: 0.04 },
+  { keyword: /rauchwarnmelder/i, value: 0.02 },
 ]
 
 const MIETERBUND_SOURCE_ID = "mieterbund-betriebskostenspiegel-2024"
@@ -113,6 +117,9 @@ export function getMieterbundAvgEurPerM2Month(label: string): number | null {
   )
   return entry?.value ?? null
 }
+
+/** Fallback average (EUR/m²/Mon) for coloring when no keyword matches – generic "Sonstige" (DMB). */
+export const MIETERBUND_FALLBACK_AVG_EUR_PER_M2_MONTH = 0.07
 
 /** Mieterbund 2024 averages for main cost blocks (EUR/m²/Mon): Heizung+WW 1.32, Wasser/Abwasser 0.29, Sonstige 0.07 */
 const MIETERBUND_MAIN_HEATING_WW = 1.32
