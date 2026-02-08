@@ -38,7 +38,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
           className="fixed inset-0 bg-black/50"
           onClick={() => onOpenChange(false)}
         />
-        <div className="relative z-50 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-background rounded-lg shadow-lg m-4">
+        <div className="relative z-50 w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-background rounded-lg shadow-lg m-4">
           {children}
         </div>
       </div>

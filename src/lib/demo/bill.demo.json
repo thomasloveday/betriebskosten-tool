@@ -5,144 +5,104 @@
     "billingPeriodStart": "2024-01-01",
     "billingPeriodEnd": "2024-12-31",
     "usageDays": 366,
-    "buildingAreaM2Total": 6463.80,
-    "unitAreaM2": 26.14,
+    "buildingAreaM2Total": 2567.8,
+    "unitAreaM2": 68.6,
     "periodStart": "2024-01-01",
     "periodEnd": "2024-12-31",
-    "livingAreaM2": 26.14
+    "livingAreaM2": 68.6
   },
   "costs": {
-    "totalAnnualEur": 1380.10,
+    "totalAnnualEur": 1426.91,
     "heating": {
-      "annualEurTotal": 105.46,
-      "annualEurVariable": 31.59,
-      "annualEurFixed": 73.87,
-      "variableShare": 0.2995
+      "annualEurTotal": 230.84,
+      "annualEurVariable": 76.29,
+      "annualEurFixed": 154.55,
+      "variableShare": 0.3306
     },
     "warmWater": {
-      "annualEurTotal": 267.25
+      "annualEurTotal": 201.83
     },
     "coldWater": {
-      "annualEurTotal": 316.17,
-      "volumeM3": 59.534
+      "annualEurTotal": 135.01,
+      "volumeM3": 15.3
     },
-    "otherOperatingCostsAnnualEur": 691.22
+    "otherOperatingCostsAnnualEur": 859.23
   },
   "attachments": {
     "costStatement": {
       "sections": [
         {
-          "title": "Kosten Aufzug",
-          "items": [
-            {
-              "label": "TÜV Aufzug",
-              "totalCostEur": 309.40,
-              "unitShareEur": 1.25
-            },
-            {
-              "label": "Wartung Aufzüge",
-              "totalCostEur": 13162.30,
-              "unitShareEur": 53.23
-            },
-            {
-              "label": "Notruf Aufzüge",
-              "totalCostEur": 2090.49,
-              "unitShareEur": 8.45
-            },
-            {
-              "label": "Strom Aufzüge",
-              "totalCostEur": 4663.44,
-              "unitShareEur": 18.86
-            }
-          ]
-        },
-        {
-          "title": "Kosten der Müllbeseitigung",
-          "items": [
-            {
-              "label": "Müllabfuhr",
-              "totalCostEur": 15259.68,
-              "unitShareEur": 61.71
-            },
-            {
-              "label": "Sperrmüll",
-              "totalCostEur": 1290.40,
-              "unitShareEur": 5.22
-            },
-            {
-              "label": "Recycling",
-              "totalCostEur": 1097.05,
-              "unitShareEur": 4.44
-            }
-          ]
-        },
-        {
-          "title": "Kosten Hauswart",
-          "items": [
-            {
-              "label": "Hauswart (fremd)",
-              "totalCostEur": 9894.10,
-              "unitShareEur": 40.01
-            }
-          ]
-        },
-        {
           "title": "sonstige Betriebskosten",
           "items": [
             {
-              "label": "Wartung Lüfter",
-              "totalCostEur": 4773.49,
-              "unitShareEur": 19.30
+              "label": "Niederschlagswasser",
+              "totalCostEur": 349.32,
+              "unitShareEur": 9.33
             },
             {
-              "label": "Dachrinnenreinigung",
-              "totalCostEur": 340.52,
-              "unitShareEur": 1.38
+              "label": "Gebäudeversicherung",
+              "totalCostEur": 2784.12,
+              "unitShareEur": 74.38
             },
             {
-              "label": "Wartung Brandschutzanlagen",
-              "totalCostEur": 859.34,
-              "unitShareEur": 3.48
-            },
-            {
-              "label": "Straßenreinigung",
-              "totalCostEur": 1248.32,
-              "unitShareEur": 5.05
-            },
-            {
-              "label": "Gebäudereinigung",
-              "totalCostEur": 17464.12,
-              "unitShareEur": 70.63
+              "label": "Haftpflichtversicherung",
+              "totalCostEur": 110.86,
+              "unitShareEur": 2.96
             },
             {
               "label": "Gartenpflege",
-              "totalCostEur": 891.88,
-              "unitShareEur": 3.61
+              "totalCostEur": 3291.34,
+              "unitShareEur": 87.93
             },
             {
               "label": "Beleuchtung",
-              "totalCostEur": 55461.74,
-              "unitShareEur": 224.29
+              "totalCostEur": 821.77,
+              "unitShareEur": 21.96
             },
             {
-              "label": "Sach- u. Haftpflichtversicherung",
-              "totalCostEur": 20237.22,
-              "unitShareEur": 81.84
+              "label": "Straßenreinigung",
+              "totalCostEur": 940.80,
+              "unitShareEur": 25.13
+            },
+            {
+              "label": "Müllbeseitigung",
+              "totalCostEur": 6267.39,
+              "unitShareEur": 167.44
+            },
+            {
+              "label": "Hauswartleistungen",
+              "totalCostEur": 1665.98,
+              "unitShareEur": 44.51
+            },
+            {
+              "label": "Schornsteinreinigung",
+              "totalCostEur": 984.97,
+              "unitShareEur": 26.31
+            },
+            {
+              "label": "Gebäudereinigung",
+              "totalCostEur": 6902.88,
+              "unitShareEur": 184.41
+            },
+            {
+              "label": "Schnee-/Glatteisbeseitigung",
+              "totalCostEur": 2135.25,
+              "unitShareEur": 57.04
+            },
+            {
+              "label": "Wartung Lüftungsanlage",
+              "totalCostEur": 893.01,
+              "unitShareEur": 23.86
+            },
+            {
+              "label": "Wartung Rauchwarnmelder",
+              "totalCostEur": 368.42,
+              "unitShareEur": 9.84
             },
             {
               "label": "Grundsteuer",
-              "totalCostEur": 20684.16,
-              "unitShareEur": 83.65
-            },
-            {
-              "label": "Ungezieferbekämpfung",
-              "totalCostEur": 53.64,
-              "unitShareEur": 0.22
-            },
-            {
-              "label": "Winterdienst",
-              "totalCostEur": 1137.32,
-              "unitShareEur": 4.60
+              "totalCostEur": 4646.27,
+              "unitShareEur": 124.13
             }
           ]
         }
@@ -150,66 +110,66 @@
       "categoryTotals": [
         {
           "category": "KALTE_BK",
-          "annualCostEur": 691.22,
-          "annualPrepaymentEur": 660.00,
-          "balanceEur": 31.22
+          "annualCostEur": 859.23,
+          "annualPrepaymentEur": null,
+          "balanceEur": null
         },
         {
           "category": "KABELGEBUEHREN",
           "annualCostEur": 0.00,
-          "annualPrepaymentEur": 0.00,
-          "balanceEur": 0.00
+          "annualPrepaymentEur": null,
+          "balanceEur": null
         },
         {
           "category": "HEIZKOSTEN",
-          "annualCostEur": 372.71,
-          "annualPrepaymentEur": 600.00,
-          "balanceEur": -227.29
+          "annualCostEur": 432.67,
+          "annualPrepaymentEur": null,
+          "balanceEur": null
         },
         {
           "category": "WASSERKOSTEN",
-          "annualCostEur": 316.17,
-          "annualPrepaymentEur": 444.00,
-          "balanceEur": -127.83
+          "annualCostEur": 135.01,
+          "annualPrepaymentEur": null,
+          "balanceEur": null
         }
       ],
-      "grandTotalAnnualCostEur": 1380.10,
-      "grandTotalAnnualPrepaymentEur": 1704.00,
-      "grandBalanceEur": -323.90
+      "grandTotalAnnualCostEur": 1426.91,
+      "grandTotalAnnualPrepaymentEur": null,
+      "grandBalanceEur": null
     },
     "energyBreakdown": {
       "coldWater": {
-        "costEur": 311.72,
-        "consumptionM3": 59.534,
-        "unitPriceEurPerM3": 5.23597658,
-        "rainWaterEur": 4.45,
-        "rainWaterRateEurPerM2": 0.17
+        "costEur": 135.01,
+        "consumptionM3": 15.3,
+        "unitPriceEurPerM3": 8.824,
+        "rainWaterEur": 0,
+        "rainWaterRateEurPerM2": 0
       },
       "warmWater": {
-        "totalEur": 267.25,
-        "baseEur": 94.69,
-        "variableEur": 172.56,
-        "consumptionM3": 14.553,
-        "unitPriceEurPerM3": 11.85738501
+        "totalEur": 201.83,
+        "baseEur": 115.87,
+        "variableEur": 85.96,
+        "consumptionM3": 4.1,
+        "unitPriceEurPerM3": 20.966
       },
       "heating": {
-        "totalEur": 105.46,
-        "baseEur": 73.87,
-        "variableEur": 31.59,
-        "consumptionUnits": 421,
-        "unitPriceEurPerUnit": 0.075
+        "totalEur": 230.84,
+        "baseEur": 154.55,
+        "variableEur": 76.29,
+        "consumptionUnits": 416,
+        "unitPriceEurPerUnit": 0.18338
       }
     },
     "costAllocation": {
       "heating": {
-        "baseSharePct": 50,
-        "variableSharePct": 50,
+        "baseSharePct": 30,
+        "variableSharePct": 70,
         "baseAllocation": "AREA_M2",
         "variableAllocation": "METER_UNITS"
       },
       "warmWater": {
-        "baseSharePct": 50,
-        "variableSharePct": 50,
+        "baseSharePct": 30,
+        "variableSharePct": 70,
         "baseAllocation": "AREA_M2",
         "variableAllocation": "M3"
       }

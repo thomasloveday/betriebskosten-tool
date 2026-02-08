@@ -128,16 +128,19 @@ export default function BillPage() {
 
   // Grundkosten / Verbrauchskosten for Heizung and Warmwasser (for Größte Kostenblöcke stacked bars)
   const costAllocationForTop = attachments?.costAllocation
-  const heatingTotalForTop =
+  // HEIZKOSTEN category often includes Warmwasser — only use it for consumption context, not the stacked bar
+  const heatingCategoryTotal =
     costStatement?.categoryTotals?.find((c) => c.category === "HEIZKOSTEN")
       ?.annualCostEur ?? costs.heating.annualEurTotal ?? 0
+  // For the stacked bar, use the Heizung-only total so base+variable = bar width
+  const heatingOnlyTotal = costs.heating.annualEurTotal ?? 0
   let heizungBaseEur = costs.heating.annualEurFixed ?? energy?.heating?.baseEur ?? null
   let heizungVarEur = costs.heating.annualEurVariable ?? energy?.heating?.variableEur ?? null
-  if (costAllocationForTop?.heating && heatingTotalForTop > 0) {
+  if (costAllocationForTop?.heating && heatingOnlyTotal > 0) {
     const baseShare = costAllocationForTop.heating.baseSharePct ?? 50
     const variableShare = costAllocationForTop.heating.variableSharePct ?? 50
-    heizungBaseEur = (heatingTotalForTop * baseShare) / 100
-    heizungVarEur = (heatingTotalForTop * variableShare) / 100
+    heizungBaseEur = (heatingOnlyTotal * baseShare) / 100
+    heizungVarEur = (heatingOnlyTotal * variableShare) / 100
   }
   const wwTotalForTop = costs.warmWater?.annualEurTotal ?? energy?.warmWater?.totalEur ?? 0
   let wwBaseEur = energy?.warmWater?.baseEur ?? null
@@ -174,8 +177,8 @@ export default function BillPage() {
     // Embed consumption context per row: Heizung (0, cost/m² incl. WW), Warmwasser (1), Kaltwasser (2)
     const livingAreaM2 = meta.unitAreaM2 ?? meta.livingAreaM2
     const warmWaterCostEur = costs.warmWater?.annualEurTotal ?? energy?.warmWater?.totalEur ?? 0
-    if (i === 0 && heatingTotalForTop > 0 && livingAreaM2 != null && livingAreaM2 > 0) {
-      base.consumptionContext = getHeatingComparisons(heatingTotalForTop, warmWaterCostEur, livingAreaM2)
+    if (i === 0 && heatingCategoryTotal > 0 && livingAreaM2 != null && livingAreaM2 > 0) {
+      base.consumptionContext = getHeatingComparisons(heatingCategoryTotal, warmWaterCostEur, livingAreaM2)
     }
     if (i === 1 && energy?.warmWater?.consumptionM3 != null && energy.warmWater.consumptionM3 > 0) {
       base.consumptionContext = getWarmWaterComparisons(energy.warmWater.consumptionM3)

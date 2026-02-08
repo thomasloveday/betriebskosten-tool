@@ -28,21 +28,39 @@ export function BreakdownList({ costStatement, viewMode, livingAreaM2 }: Breakdo
     return viewMode === "monthly" ? formatMonthEur(annualEur / 12) : formatEur(annualEur)
   }
 
+  // Merge all sections into one combined "Sonstige Betriebskosten" section
+  // Items from Aufzug, Müllbeseitigung, Hauswart etc. get folded in
+  const allItems: { label: string; totalCostEur: number | null; unitShareEur: number | null }[] = []
+  for (const section of sections) {
+    if (/sonstige/i.test(section.title)) {
+      // Sonstige items go in as-is
+      allItems.push(...(section.items ?? []))
+    } else {
+      // Other sections: flatten their items, prefixing with section title if multiple items
+      const sectionItems = section.items ?? []
+      if (sectionItems.length === 1) {
+        // Single item — use section title as label for clarity
+        allItems.push({ ...sectionItems[0], label: section.title.replace(/^Kosten\s+(der\s+)?/i, "") })
+      } else {
+        for (const item of sectionItems) {
+          allItems.push(item)
+        }
+      }
+    }
+  }
+
   return (
     <div className="space-y-4">
       <ul className="space-y-3" role="list">
-        {sections.map((section, sectionIndex) => (
-          <BreakdownSection
-            key={sectionIndex}
-            title={section.title}
-            items={section.items}
-            formatEurValue={formatEurValue}
-            viewMode={viewMode}
-            initialOpen={/sonstige/i.test(section.title)}
-            livingAreaM2={livingAreaM2}
-            isSonstigeSection={/sonstige/i.test(section.title)}
-          />
-        ))}
+        <BreakdownSection
+          title="Sonstige Betriebskosten"
+          items={allItems}
+          formatEurValue={formatEurValue}
+          viewMode={viewMode}
+          initialOpen={true}
+          livingAreaM2={livingAreaM2}
+          isSonstigeSection={true}
+        />
       </ul>
     </div>
   )

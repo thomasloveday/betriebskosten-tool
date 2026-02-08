@@ -55,7 +55,7 @@ export const MIETERBUND_AVERAGES_EUR_PER_M2_MONTH: { keyword: RegExp | string; v
   { keyword: /sach-?\s*u\.?\s*haftpflicht|haftpflichtversicherung/i, value: 0.31 },
   { keyword: /beleuchtung/i, value: 0.06 },
   { keyword: /aufzug/i, value: 0.2 },
-  { keyword: /müllbeseitigung|mullbeseitigung|abfall/i, value: 0.16 },
+  { keyword: /müll|mull|abfall|recycling|sperrmüll|sperrm.ll/i, value: 0.16 },
   { keyword: /hauswart/i, value: 0.21 },
   { keyword: /antenne|kabel|gemeinschaftsantenne/i, value: 0.07 },
   { keyword: /sonstige|ungeziefer|winterdienst|wartung|brandschutz|dachrinnen/i, value: 0.07 },

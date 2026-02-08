@@ -81,23 +81,23 @@ export default function CalculatorPage() {
       heating: {
         annualEur: 0,
         monthlyEur: 0,
-        assumptions: {},
+        assumptions: {} as Record<string, any>,
       },
       breakdown: {
         warmWater: {
           annualEur: scenarioAOutputs?.annualSavingWarmWaterEur ?? 0,
           monthlyEur: (scenarioAOutputs?.annualSavingWarmWaterEur ?? 0) / 12,
-          assumptions: {},
+          assumptions: {} as Record<string, any>,
         },
         coldWater: {
           annualEur: scenarioAOutputs?.annualSavingColdWaterEur ?? 0,
           monthlyEur: (scenarioAOutputs?.annualSavingColdWaterEur ?? 0) / 12,
-          assumptions: {},
+          assumptions: {} as Record<string, any>,
         },
         heating: {
           annualEur: 0,
           monthlyEur: 0,
-          assumptions: {},
+          assumptions: {} as Record<string, any>,
         },
       },
       assumptions: getAllAssumptions(),
@@ -236,6 +236,41 @@ export default function CalculatorPage() {
         </PanelCardContent>
       </PanelCard>
 
+      {/* Ersparnis — full width */}
+      <PanelCard>
+        <PanelCardHeader>
+          <div className="flex items-center justify-between">
+            <PanelCardTitle>Ersparnis</PanelCardTitle>
+            <div className="flex items-center rounded-lg border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setCostView("monthly")}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${costView === "monthly" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-700"}`}
+              >
+                Monat
+              </button>
+              <button
+                type="button"
+                onClick={() => setCostView("yearly")}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${costView === "yearly" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-700"}`}
+              >
+                Jahr
+              </button>
+            </div>
+          </div>
+        </PanelCardHeader>
+        <PanelCardContent>
+          <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-3">
+            <p className="text-3xl font-bold tabular-nums text-neutral-900">
+              {costView === "yearly"
+                ? <>{formatEur(savings.annualEur)} <span className="text-base font-normal text-neutral-500">/ Jahr</span></>
+                : <>{formatMonthEur(savings.monthlyEur)} <span className="text-base font-normal text-neutral-500">/ Monat</span></>
+              }
+            </p>
+          </div>
+        </PanelCardContent>
+      </PanelCard>
+
       {/* Results: Consumption + Cost side by side */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Consumption change card */}
@@ -258,14 +293,16 @@ export default function CalculatorPage() {
                   >
                     {wwM3Scen != null && barPct(wwM3Base, wwM3Scen) >= 20 && (
                       <span className="truncate text-xs font-bold tabular-nums text-white">
-                        {formatM3(wwM3Scen)}
+                        {costView === "yearly" ? formatM3(wwM3Scen) : formatM3(wwM3Scen / 12)}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="flex justify-end text-xs">
                   <span className="font-medium tabular-nums text-orange-600">
-                    {wwM3Save != null && wwM3Save > 0 ? `− ${formatM3(wwM3Save)}` : "—"}
+                    {wwM3Save != null && wwM3Save > 0
+                      ? `− ${costView === "yearly" ? formatM3(wwM3Save) : formatM3(wwM3Save / 12)}`
+                      : ""}
                   </span>
                 </div>
               </li>
@@ -283,14 +320,16 @@ export default function CalculatorPage() {
                   >
                     {cwM3Scen != null && barPct(cwM3Base, cwM3Scen) >= 20 && (
                       <span className="truncate text-xs font-bold tabular-nums text-white">
-                        {formatM3(cwM3Scen)}
+                        {costView === "yearly" ? formatM3(cwM3Scen) : formatM3(cwM3Scen / 12)}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="flex justify-end text-xs">
                   <span className="font-medium tabular-nums text-sky-600">
-                    {cwM3Save != null && cwM3Save > 0 ? `− ${formatM3(cwM3Save)}` : "—"}
+                    {cwM3Save != null && cwM3Save > 0
+                      ? `− ${costView === "yearly" ? formatM3(cwM3Save) : formatM3(cwM3Save / 12)}`
+                      : ""}
                   </span>
                 </div>
               </li>
@@ -298,45 +337,13 @@ export default function CalculatorPage() {
           </PanelCardContent>
         </PanelCard>
 
-        {/* Ersparnisse card */}
+        {/* Kostenänderungen card */}
         <PanelCard>
           <PanelCardHeader>
-            <div className="flex items-center justify-between">
-              <PanelCardTitle>Ersparnisse</PanelCardTitle>
-              <div className="flex items-center rounded-lg border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setCostView("monthly")}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${costView === "monthly" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-700"}`}
-                >
-                  Monat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCostView("yearly")}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${costView === "yearly" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-700"}`}
-                >
-                  Jahr
-                </button>
-              </div>
-            </div>
+            <PanelCardTitle>Kostenänderungen</PanelCardTitle>
           </PanelCardHeader>
           <PanelCardContent>
-            {/* Total savings prominent */}
-            <div className="mb-5 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">
-                Geschätzte Ersparnis
-              </p>
-              <p className="mt-1 text-3xl font-bold tabular-nums text-neutral-900">
-                {costView === "yearly"
-                  ? <>{formatEur(savings.annualEur)} <span className="text-base font-normal text-neutral-500">/ Jahr</span></>
-                  : <>{formatMonthEur(savings.monthlyEur)} <span className="text-base font-normal text-neutral-500">/ Monat</span></>
-                }
-              </p>
-            </div>
-
-            {/* Breakdown bars */}
-            <ul className="space-y-5 border-t border-neutral-100 pt-4" role="list">
+            <ul className="space-y-5" role="list">
               {/* Warmwasser */}
               <li className="space-y-1.5">
                 <span className="flex items-center gap-2 text-sm text-neutral-600">
