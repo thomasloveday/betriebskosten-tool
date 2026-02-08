@@ -13,6 +13,7 @@ import { Bill } from "@/lib/schema"
 export default function HomePage() {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
+  const [isLoadingDemo, setIsLoadingDemo] = useState(false)
 
   const handleFileSelect = async (file: File) => {
     try {
@@ -39,9 +40,11 @@ export default function HomePage() {
 
   const handleLoadDemo = async () => {
     setError(null)
+    setIsLoadingDemo(true)
     try {
       await billStore.loadDemoBill()
-      if (billStore.getBill()) {
+      const loaded = billStore.getBill()
+      if (loaded) {
         router.push("/betriebskosten/bill")
       } else {
         setError("Demo konnte nicht geladen werden. Bitte versuche es erneut.")
@@ -50,6 +53,8 @@ export default function HomePage() {
       setError(
         err instanceof Error ? err.message : "Demo-Abrechnung konnte nicht geladen werden."
       )
+    } finally {
+      setIsLoadingDemo(false)
     }
   }
 
@@ -108,8 +113,13 @@ export default function HomePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button type="button" onClick={handleLoadDemo}>
-            Demo-Abrechnung laden
+          <Button
+            type="button"
+            onClick={handleLoadDemo}
+            disabled={isLoadingDemo}
+            aria-busy={isLoadingDemo}
+          >
+            {isLoadingDemo ? "Lade…" : "Demo-Abrechnung laden"}
           </Button>
         </CardContent>
       </Card>

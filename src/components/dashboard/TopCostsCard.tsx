@@ -35,10 +35,8 @@ export function TopCostsCard({
   maxBarPercentage = 100,
 }: TopCostsCardProps) {
   const maxPct = Math.max(...rows.map((r) => r.percentage), 1)
-  /** Bar uses up to this share of the row so the total sits immediately to the right */
-  const barSlotPct = 78
-  /** Square-root scale: one scale for all rows; largest bar stays longest, smaller costs get relatively longer bars so Heizung/Warmwasser/Kaltwasser differences stay readable */
-  const barWidthPctFromShare = (pct: number) => 100 * Math.sqrt(pct / maxPct)
+  /** Bar width as share of row: largest bar = 100%, others proportional so proportions stay correct */
+  const barWidthPctFromShare = (pct: number) => (maxPct > 0 ? (pct / maxPct) * 100 : 0)
 
   return (
     <PanelCard>
@@ -61,7 +59,7 @@ export function TopCostsCard({
               : 100
             const barColorClass =
               row.colorClass ?? DEFAULT_BAR_COLORS[i % DEFAULT_BAR_COLORS.length]
-            const barWidthPct = Math.min(barWidthPctFromShare(row.percentage), 100)
+            const barWidthPct = barWidthPctFromShare(row.percentage)
             const isHeizungWarmwasserKaltwasser = i < 3
             const showValueInBar = row.valueEur > 0
             const valueText = formatValue(row.valueEur)
@@ -69,17 +67,13 @@ export function TopCostsCard({
             const verbrauchText = hasBreakdown && row.variableEur! > 0 ? formatValue(row.variableEur!) : null
             const showGrundInBar = grundText != null && basePct >= 12
             const showVerbrauchInBar = verbrauchText != null && variablePct >= 12
-            const barContainerWidthPct = Math.max(18, (barSlotPct * barWidthPct) / 100)
 
             return (
               <li key={row.label} className="space-y-2">
                 <div className="text-sm text-neutral-600">{row.label}</div>
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
                   <div
-                    className="flex h-7 min-w-[160px] shrink-0 overflow-hidden rounded-full"
-                    style={{
-                      width: `${barContainerWidthPct}%`,
-                    }}
+                    className="flex h-7 min-w-0 flex-1 overflow-hidden rounded-full"
                     role="progressbar"
                     aria-valuenow={row.percentage}
                     aria-valuemin={0}
@@ -87,9 +81,10 @@ export function TopCostsCard({
                   >
                     <div
                       className={cn(
-                        "flex h-full w-full min-w-0 overflow-hidden rounded-full",
+                        "flex h-full min-w-0 overflow-hidden rounded-full",
                         !isHeizungWarmwasserKaltwasser && "bg-neutral-100"
                       )}
+                      style={{ width: `${barWidthPct}%` }}
                     >
                       {hasBreakdown ? (
                         <>

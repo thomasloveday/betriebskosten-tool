@@ -288,7 +288,7 @@ export default function BillPage() {
               />
             </div>
 
-            {/* Hero: Donut (2/3) + right column Variabel vs. Fix + Größte Kostenblöcke */}
+            {/* Hero: Donut (2/3) + right column Variabel vs. Fix; then Größte Kostenblöcke full width */}
             {totalForCharts > 0 && (
               <div className="grid gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-2">
@@ -305,6 +305,8 @@ export default function BillPage() {
                   {variabelVsFixRows.length > 0 && (
                     <VariabelVsFixCard title="Variabel vs. Fix" rows={variabelVsFixRows} />
                   )}
+                </div>
+                <div className="lg:col-span-3">
                   <TopCostsCard
                     title="Größte Kostenblöcke"
                     rows={topCostRows}
