@@ -7,6 +7,7 @@ import { ErrorBanner } from "@/components/ErrorBanner"
 import { billStore } from "@/lib/store"
 import { ingestBill } from "@/lib/api"
 import { Bill } from "@/lib/schema"
+import { ModelScopeInfo } from "@/components/ModelScopeInfo"
 
 export default function HomePage() {
   const router = useRouter()
@@ -89,6 +90,9 @@ export default function HomePage() {
           den Unterschied.
         </p>
       </div>
+
+      {/* Model scope info */}
+      <ModelScopeInfo variant="full" />
 
       {/* Error Banner */}
       {error && (

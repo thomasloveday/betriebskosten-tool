@@ -3,7 +3,6 @@
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Collapsible } from "@/components/ui/collapsible"
 import { SourceLink } from "@/components/SourceLink"
 import { modelConstants } from "@/lib/sources-and-assumptions"
 import type { ScenarioAInputs, ShowerTempLabel } from "@/lib/calculator/scenarioA.types"
@@ -36,19 +35,8 @@ export function ScenarioAShowerModule({ inputs, onChange }: ScenarioAShowerModul
   const scenarioTemp = modelConstants.showerTemperatures[SHOWER_TEMP_KEY[inputs.showerTempScenarioLabel]]
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-base font-semibold mb-1">Szenario A: Duschen</h3>
-        <p className="text-sm text-muted-foreground">
-          Aktuelles Verhalten und Szenario vergleichen. Ersparnis aus dem
-          Tabellenmodell.
-        </p>
-      </div>
-
-      <p className="text-sm text-muted-foreground">
-        Ihre Eingaben: Verhalten und Geräteausstattung für Aktuell und Szenario.
-      </p>
-      <div className="grid gap-6 sm:grid-cols-2">
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-4 rounded-lg border p-4">
           <h4 className="text-sm font-medium text-muted-foreground">Aktuell (Baseline)</h4>
           <div className="space-y-3">
@@ -239,120 +227,6 @@ export function ScenarioAShowerModule({ inputs, onChange }: ScenarioAShowerModul
           </div>
         </div>
       </div>
-
-      {/* Modellannahmen: Werte aus Quellen, anpassbar */}
-      <div className="rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30 p-4 space-y-4">
-        <p className="text-sm font-medium text-muted-foreground">
-          Modellannahmen (anpassbar) — Werte aus Quellen, Sie können sie bei Bedarf ändern.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Label htmlFor="cold-temp">Kaltwasser-Zulauftemperatur (°C)</Label>
-              <SourceLink sourceId={modelConstants.coldWaterInletTemp.sourceId} />
-            </div>
-            <Input
-              id="cold-temp"
-              type="number"
-              min={0}
-              max={30}
-              step={0.1}
-              value={inputs.coldInletTempC}
-              onChange={(e) =>
-                update({ coldInletTempC: parseFloat(e.target.value) || 0 })
-              }
-            />
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Label htmlFor="hot-temp">Warmwasser-Speichertemperatur (°C)</Label>
-              <SourceLink sourceId={modelConstants.hotWaterStorageTemp.sourceId} />
-            </div>
-            <Input
-              id="hot-temp"
-              type="text"
-              inputMode="numeric"
-              value={String(inputs.hotStorageTempC)}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/\D/g, "")
-                if (raw === "") {
-                  update({ hotStorageTempC: 60 })
-                  return
-                }
-                const n = parseInt(raw, 10)
-                if (!Number.isNaN(n)) update({ hotStorageTempC: Math.min(80, Math.max(40, n)) })
-              }}
-            />
-          </div>
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Label htmlFor="shower-share">Duschanteil am Warmwasser (%)</Label>
-            <SourceLink sourceId={modelConstants.showerShareOfHotWater.sourceId} />
-          </div>
-          <Input
-            id="shower-share"
-            type="text"
-            inputMode="numeric"
-            value={String(Math.round(((inputs.showerWarmWaterShareOfTotal ?? 0.85) * 100)))}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/\D/g, "")
-              if (raw === "") {
-                update({ showerWarmWaterShareOfTotal: 0.85 })
-                return
-              }
-              const pct = parseInt(raw, 10)
-              if (!Number.isNaN(pct)) {
-                const share = Math.min(100, Math.max(0, pct)) / 100
-                update({ showerWarmWaterShareOfTotal: share })
-              }
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Quellen für Szenario A — kompakt einklappbar */}
-      <Collapsible
-        title="Quellen für Szenario A"
-        description="Durchflussraten, Temperaturen und Duschanteil — alle mit Verweisen auf die verwendeten Quellen."
-        defaultOpen={false}
-      >
-        <ul className="space-y-3 text-sm">
-          <li className="flex flex-wrap items-baseline gap-2">
-            <span className="font-medium">Sparduschkopf-Durchflussrate:</span>
-            <span className="text-muted-foreground">
-              Standard {modelConstants.flowRateNormal.value} {modelConstants.flowRateNormal.unit},
-              Sparduschkopf {modelConstants.flowRateSaving.value} {modelConstants.flowRateSaving.unit}
-            </span>
-            <SourceLink sourceId={modelConstants.flowRateNormal.sourceId} label="Standard" />
-            <SourceLink sourceId={modelConstants.flowRateSaving.sourceId} label="Sparduschkopf" />
-          </li>
-          <li className="flex flex-wrap items-baseline gap-2">
-            <span className="font-medium">Duschtemperatur:</span>
-            <span className="text-muted-foreground">
-              Kühl {modelConstants.showerTemperatures.cool.value}°C, Normal {modelConstants.showerTemperatures.normal.value}°C, Warm {modelConstants.showerTemperatures.warm.value}°C
-            </span>
-            <SourceLink sourceId={modelConstants.showerTemperatures.cool.sourceId} label="Kühl" />
-            <SourceLink sourceId={modelConstants.showerTemperatures.normal.sourceId} label="Normal" />
-            <SourceLink sourceId={modelConstants.showerTemperatures.warm.sourceId} label="Warm" />
-          </li>
-          <li className="flex flex-wrap items-baseline gap-2">
-            <span className="font-medium">Kaltwasser-Zulauftemperatur:</span>
-            <span className="text-muted-foreground">{modelConstants.coldWaterInletTemp.value} {modelConstants.coldWaterInletTemp.unit}</span>
-            <SourceLink sourceId={modelConstants.coldWaterInletTemp.sourceId} />
-          </li>
-          <li className="flex flex-wrap items-baseline gap-2">
-            <span className="font-medium">Warmwasser-Speichertemperatur:</span>
-            <span className="text-muted-foreground">{modelConstants.hotWaterStorageTemp.value} {modelConstants.hotWaterStorageTemp.unit}</span>
-            <SourceLink sourceId={modelConstants.hotWaterStorageTemp.sourceId} />
-          </li>
-          <li className="flex flex-wrap items-baseline gap-2">
-            <span className="font-medium">Duschanteil am Warmwasser:</span>
-            <span className="text-muted-foreground">{Math.round(modelConstants.showerShareOfHotWater.value * 100)} %</span>
-            <SourceLink sourceId={modelConstants.showerShareOfHotWater.sourceId} />
-          </li>
-        </ul>
-      </Collapsible>
     </div>
   )
 }
