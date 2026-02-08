@@ -191,7 +191,7 @@ export default function BillPage() {
 
   const formatValueForCharts = (eur: number) =>
     viewMode === "yearly" ? formatEur(eur) : formatMonthEur(eur / 12)
-  const chartTotalEur = viewMode === "yearly" ? totalForCharts : totalForCharts / 12
+  const chartTotalEur = totalForCharts
   const chartTotalLabel = viewMode === "yearly" ? "pro Jahr" : "pro Monat"
 
   // Variabel vs. Fix rows (percentages only): Heizung, Warmwasser, Kaltwasser

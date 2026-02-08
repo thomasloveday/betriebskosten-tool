@@ -50,7 +50,6 @@ src/lib/demo/private/
 src/lib/demo/gemini_extraction.json
 src/lib/demo/gemini_extra_details.md
 
-# Note: bill.demo.json is committed (anonymized demo fixture)
 
 # --- Environment files (keep secrets out of git) ---
 .env

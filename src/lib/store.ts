@@ -72,25 +72,17 @@ class BillStore {
 
   /**
    * Load the demo bill into the store (async, lazy-loaded).
-   * Uses the pre-built bill.demo.json so loading is reliable.
+   * Source: billFromExcel.demo.json via demoBill (already validated by BillSchema.parse).
    */
   async loadDemoBill(): Promise<void> {
     if (typeof window === "undefined") return
     this.resetBill()
     try {
-      const { default: billDemoJson } = await import("./demo/bill.demo.json")
-      const result = BillSchema.safeParse(billDemoJson)
-      if (!result.success) {
-        console.error("Demo bill validation failed:", result.error)
-        throw new Error("Demo-Daten sind ungültig. Bitte Seite neu laden.")
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(result.data))
+      const { demoBill } = await import("./demoBill")
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(demoBill))
     } catch (err) {
-      if (err instanceof Error && !err.message.startsWith("Demo-") && !err.message.startsWith("Speicher")) {
-        console.error("Demo load error:", err)
-        throw new Error("Demo-Abrechnung konnte nicht geladen werden.")
-      }
-      throw err
+      console.error("Demo load error:", err)
+      throw new Error("Demo-Abrechnung konnte nicht geladen werden.")
     }
   }
 
