@@ -39,7 +39,124 @@ export function formatValueWithUnit(comp: ConsumptionComparison): string {
         : u
     return `${n} ${label}`
   }
+  if (u === "EUR/m²/Mon") {
+    return `${v.toFixed(2).replace(".", ",")} ${u}`
+  }
   return `${v.toFixed(1).replace(".", ",")} ${u}`
+}
+
+/** Deutscher Mieterbund Betriebskostenspiegel 2024 – Durchschnitt EUR/m²/Monat pro Position (sourceId: mieterbund-betriebskostenspiegel-2024) */
+export const MIETERBUND_AVERAGES_EUR_PER_M2_MONTH: { keyword: RegExp | string; value: number }[] = [
+  { keyword: /schornsteinreinigung/i, value: 0.04 },
+  { keyword: /straßenreinigung|strassenreinigung/i, value: 0.04 },
+  { keyword: /gebäudereinigung|gebaudereinigung/i, value: 0.21 },
+  { keyword: /gartenpflege/i, value: 0.15 },
+  { keyword: /grundsteuer/i, value: 0.18 },
+  { keyword: /sach-?\s*u\.?\s*haftpflicht|haftpflichtversicherung/i, value: 0.31 },
+  { keyword: /beleuchtung/i, value: 0.06 },
+  { keyword: /aufzug/i, value: 0.2 },
+  { keyword: /müllbeseitigung|mullbeseitigung|abfall/i, value: 0.16 },
+  { keyword: /hauswart/i, value: 0.21 },
+  { keyword: /antenne|kabel|gemeinschaftsantenne/i, value: 0.07 },
+  { keyword: /sonstige|ungeziefer|winterdienst|wartung|brandschutz|dachrinnen/i, value: 0.07 },
+]
+
+const MIETERBUND_SOURCE_ID = "mieterbund-betriebskostenspiegel-2024"
+
+/**
+ * Returns a comparison of the user's cost per m²/month vs. Mieterbund average for a given line item.
+ * Used for "sonstige Betriebskosten" breakdown items and main cost blocks.
+ * livingAreaM2: Wohnfläche in m² (unitAreaM2 or livingAreaM2 from bill meta).
+ */
+export function getMieterbundComparison(
+  label: string,
+  unitShareEurAnnual: number,
+  livingAreaM2: number | null | undefined
+): ConsumptionComparison | null {
+  if (
+    unitShareEurAnnual <= 0 ||
+    !isFinite(unitShareEurAnnual) ||
+    livingAreaM2 == null ||
+    livingAreaM2 <= 0 ||
+    !isFinite(livingAreaM2)
+  ) {
+    return null
+  }
+  const userEurPerM2Month = unitShareEurAnnual / 12 / livingAreaM2
+  const entry = MIETERBUND_AVERAGES_EUR_PER_M2_MONTH.find(({ keyword }) =>
+    typeof keyword === "string" ? label.toLowerCase().includes(keyword.toLowerCase()) : keyword.test(label)
+  )
+  if (!entry) return null
+  const avgEurPerM2Month = entry.value
+  const description =
+    userEurPerM2Month > avgEurPerM2Month * 1.2
+      ? `Deine Kosten pro m²/Monat – deutlich über dem deutschen Durchschnitt von ${avgEurPerM2Month.toFixed(2).replace(".", ",")} EUR/m²/Mon.`
+      : userEurPerM2Month < avgEurPerM2Month * 0.8
+        ? `Deine Kosten pro m²/Monat – unter dem deutschen Durchschnitt von ${avgEurPerM2Month.toFixed(2).replace(".", ",")} EUR/m²/Mon.`
+        : `Deine Kosten pro m²/Monat – ähnlich dem deutschen Durchschnitt von ${avgEurPerM2Month.toFixed(2).replace(".", ",")} EUR/m²/Mon.`
+  return {
+    label: "Kosten pro m²",
+    value: userEurPerM2Month,
+    unit: "EUR/m²/Mon",
+    description,
+    sourceId: MIETERBUND_SOURCE_ID,
+  }
+}
+
+/**
+ * Look up the Mieterbund average for a cost item by label.
+ * Returns the average in EUR/m²/month, or null if no match.
+ */
+export function getMieterbundAvgEurPerM2Month(label: string): number | null {
+  const entry = MIETERBUND_AVERAGES_EUR_PER_M2_MONTH.find(({ keyword }) =>
+    typeof keyword === "string" ? label.toLowerCase().includes(keyword.toLowerCase()) : keyword.test(label)
+  )
+  return entry?.value ?? null
+}
+
+/** Mieterbund 2024 averages for main cost blocks (EUR/m²/Mon): Heizung+WW 1.32, Wasser/Abwasser 0.29, Sonstige 0.07 */
+const MIETERBUND_MAIN_HEATING_WW = 1.32
+const MIETERBUND_MAIN_WATER = 0.29
+const MIETERBUND_MAIN_SONSTIGE = 0.07
+
+/**
+ * Returns a Mieterbund comparison for one of the four main cost blocks (TopCostsCard).
+ * category: "heating_ww" | "water" | "sonstige"; annualEur: annual cost for that block; livingAreaM2: Wohnfläche.
+ */
+export function getMieterbundMainCategoryComparison(
+  category: "heating_ww" | "water" | "sonstige",
+  annualEur: number,
+  livingAreaM2: number | null | undefined
+): ConsumptionComparison | null {
+  if (annualEur <= 0 || !isFinite(annualEur) || livingAreaM2 == null || livingAreaM2 <= 0 || !isFinite(livingAreaM2)) {
+    return null
+  }
+  const userEurPerM2Month = annualEur / 12 / livingAreaM2
+  const avg =
+    category === "heating_ww"
+      ? MIETERBUND_MAIN_HEATING_WW
+      : category === "water"
+        ? MIETERBUND_MAIN_WATER
+        : MIETERBUND_MAIN_SONSTIGE
+  const label =
+    category === "heating_ww"
+      ? "Heizung und Warmwasser"
+      : category === "water"
+        ? "Wasser/Abwasser"
+        : "Sonstige Betriebskosten"
+  const description =
+    userEurPerM2Month > avg * 1.2
+      ? `Pro m²/Monat – deutlich über dem deutschen Durchschnitt von ${avg.toFixed(2).replace(".", ",")} EUR/m²/Mon (DMB Betriebskostenspiegel 2024).`
+      : userEurPerM2Month < avg * 0.8
+        ? `Pro m²/Monat – unter dem deutschen Durchschnitt von ${avg.toFixed(2).replace(".", ",")} EUR/m²/Mon (DMB Betriebskostenspiegel 2024).`
+        : `Pro m²/Monat – ähnlich dem deutschen Durchschnitt von ${avg.toFixed(2).replace(".", ",")} EUR/m²/Mon (DMB Betriebskostenspiegel 2024).`
+  return {
+    label: `${label} pro m²`,
+    value: userEurPerM2Month,
+    unit: "EUR/m²/Mon",
+    description,
+    sourceId: MIETERBUND_SOURCE_ID,
+  }
 }
 
 // Conversion constants

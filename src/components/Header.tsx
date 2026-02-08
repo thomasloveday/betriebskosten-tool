@@ -22,6 +22,7 @@ export function Header() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   
   const isCalculatorPage = pathname === "/betriebskosten/calculator"
+  const isBillPage = pathname === "/betriebskosten/bill"
   const isUploadPage = pathname === "/betriebskosten" || pathname === "/"
 
   const handleDeleteData = () => {
@@ -49,6 +50,11 @@ export function Header() {
               {isCalculatorPage && (
                 <Button variant="ghost" asChild size="sm" className="text-xs sm:text-sm">
                   <Link href="/betriebskosten/bill">Abrechnung</Link>
+                </Button>
+              )}
+              {isBillPage && (
+                <Button variant="default" asChild size="sm" className="text-xs sm:text-sm">
+                  <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
                 </Button>
               )}
               {!isUploadPage && (

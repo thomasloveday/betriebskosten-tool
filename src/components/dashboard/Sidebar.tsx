@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
+  { href: "/betriebskosten", label: "Start" },
   { href: "/betriebskosten/bill", label: "Abrechnung" },
   { href: "/betriebskosten/calculator", label: "Rechner" },
-  { href: "/betriebskosten", label: "Start" },
 ]
 
 export function Sidebar() {
@@ -18,19 +18,11 @@ export function Sidebar() {
       className="hidden w-52 shrink-0 flex-col border-r border-neutral-200 bg-white/80 lg:flex"
       aria-label="Navigation"
     >
-      <div className="p-4">
-        <Link
-          href="/betriebskosten"
-          className="text-sm font-semibold text-neutral-700 hover:text-neutral-900"
-        >
-          Betriebskosten
-        </Link>
-      </div>
-      <nav className="flex flex-1 flex-col gap-1 px-3 pb-4">
+      <nav className="flex flex-1 flex-col gap-1 p-4">
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.href === "/betriebskosten"
-              ? pathname === "/betriebskosten"
+              ? pathname === "/betriebskosten" || pathname === "/"
               : pathname.startsWith(item.href)
           return (
             <Link

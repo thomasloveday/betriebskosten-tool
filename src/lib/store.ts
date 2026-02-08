@@ -72,28 +72,25 @@ class BillStore {
 
   /**
    * Load the demo bill into the store (async, lazy-loaded).
-   * Clears existing data first, validates via JSON round-trip, then stores.
+   * Uses the pre-built bill.demo.json so loading is reliable.
    */
   async loadDemoBill(): Promise<void> {
-    this.resetBill()
-    const { demoBill } = await import("./demoBill")
-    const result = BillSchema.safeParse(demoBill)
-    if (!result.success) {
-      console.error("Demo bill validation failed:", result.error)
-      throw new Error("Demo-Daten sind ungültig. Bitte Seite neu laden.")
-    }
-    const forStorage = JSON.stringify(result.data)
-    const parsed = JSON.parse(forStorage) as unknown
-    const revalidate = BillSchema.safeParse(parsed)
-    if (!revalidate.success) {
-      console.error("Demo round-trip validation failed:", revalidate.error)
-      throw new Error("Demo-Daten konnten nicht gespeichert werden.")
-    }
     if (typeof window === "undefined") return
+    this.resetBill()
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(revalidate.data))
-    } catch {
-      throw new Error("Speicher fehlgeschlagen (z. B. Privater Modus).")
+      const { default: billDemoJson } = await import("./demo/bill.demo.json")
+      const result = BillSchema.safeParse(billDemoJson)
+      if (!result.success) {
+        console.error("Demo bill validation failed:", result.error)
+        throw new Error("Demo-Daten sind ungültig. Bitte Seite neu laden.")
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(result.data))
+    } catch (err) {
+      if (err instanceof Error && !err.message.startsWith("Demo-") && !err.message.startsWith("Speicher")) {
+        console.error("Demo load error:", err)
+        throw new Error("Demo-Abrechnung konnte nicht geladen werden.")
+      }
+      throw err
     }
   }
 

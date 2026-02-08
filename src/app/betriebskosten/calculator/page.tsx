@@ -17,6 +17,7 @@ import { ColdWaterModule } from "@/components/calculator/ColdWaterModule"
 import { HeatingModule } from "@/components/calculator/HeatingModule"
 import { ResultsPanel } from "@/components/calculator/ResultsPanel"
 import { AssumptionsDrawer } from "@/components/calculator/AssumptionsDrawer"
+import { Sidebar } from "@/components/dashboard/Sidebar"
 import { billStore } from "@/lib/store"
 import { Bill } from "@/lib/schema"
 import {
@@ -144,8 +145,13 @@ export default function CalculatorPage() {
 
   if (!bill) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Lade Abrechnung...</p>
+      <div className="min-h-screen bg-neutral-50/80">
+        <div className="flex gap-0">
+          <Sidebar />
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:max-w-6xl lg:px-8 lg:py-8 flex items-center justify-center">
+            <p className="text-muted-foreground">Lade Abrechnung...</p>
+          </main>
+        </div>
       </div>
     )
   }
@@ -158,71 +164,87 @@ export default function CalculatorPage() {
 
   if (!hasCriticalData) {
     return (
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-4xl font-bold">Rechner</h1>
-          <p className="text-muted-foreground">
-            Berechnen Sie, wie sich Verhaltensänderungen auf Ihre
-            Betriebskosten auswirken.
-          </p>
-        </div>
+      <div className="min-h-screen bg-neutral-50/80">
+        <div className="flex gap-0">
+          <Sidebar />
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:max-w-6xl lg:px-8 lg:py-8">
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <h1 className="text-4xl font-bold">Rechner</h1>
+                <p className="text-muted-foreground">
+                  Berechnen Sie, wie sich Verhaltensänderungen auf Ihre
+                  Betriebskosten auswirken.
+                </p>
+              </div>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Um den Rechner zu nutzen, benötigen wir mindestens einige
-                Grundwerte aus Ihrer Abrechnung.
-              </p>
-              <Button asChild>
-                <Link href="/betriebskosten/bill">Zur Abrechnung zurück</Link>
-              </Button>
+              <Card>
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                      Um den Rechner zu nutzen, benötigen wir mindestens einige
+                      Grundwerte aus Ihrer Abrechnung.
+                    </p>
+                    <Button asChild>
+                      <Link href="/betriebskosten/bill">Zur Abrechnung zurück</Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-          </CardContent>
-        </Card>
+          </main>
+        </div>
       </div>
     )
   }
 
   if (!savings) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Berechne Einsparungen...</p>
+      <div className="min-h-screen bg-neutral-50/80">
+        <div className="flex gap-0">
+          <Sidebar />
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:max-w-6xl lg:px-8 lg:py-8 flex items-center justify-center">
+            <p className="text-muted-foreground">Berechne Einsparungen...</p>
+          </main>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold">Rechner</h1>
-        <p className="text-muted-foreground">
-          Berechnen Sie, wie sich Verhaltensänderungen auf Ihre
-          Betriebskosten auswirken.
-        </p>
-      </div>
+    <div className="min-h-screen bg-neutral-50/80">
+      <div className="flex gap-0">
+        <Sidebar />
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:max-w-6xl lg:px-8 lg:py-8">
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <h1 className="text-4xl font-bold">Rechner</h1>
+              <p className="text-muted-foreground">
+                Berechnen Sie, wie sich Verhaltensänderungen auf Ihre
+                Betriebskosten auswirken.
+              </p>
+            </div>
 
-      {/* Baseline Recap */}
-      <BaselineRecap bill={bill} />
+            {/* Baseline Recap */}
+            <BaselineRecap bill={bill} />
 
-      {/* Calculator Modules and Results */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left: Calculator Modules */}
-        <div className="lg:col-span-2 space-y-4">
-          <h2 className="text-2xl font-semibold">Verhalten anpassen</h2>
+            {/* Calculator Modules and Results */}
+            <div className="grid gap-6 lg:grid-cols-3">
+              {/* Left: Calculator Modules */}
+              <div className="lg:col-span-2 space-y-4">
+                <h2 className="text-2xl font-semibold">Verhalten anpassen</h2>
 
-          <Accordion type="multiple" defaultValue="scenarioA">
-            <AccordionItem value="scenarioA">
-              <AccordionTrigger>Szenario A: Duschen</AccordionTrigger>
-              <AccordionContent>
-                <ScenarioAShowerModule
-                  inputs={scenarioAInputs}
-                  onChange={handleScenarioAChange}
-                />
-              </AccordionContent>
-            </AccordionItem>
+                <Accordion type="multiple" defaultValue="scenarioA">
+                  <AccordionItem value="scenarioA">
+                    <AccordionTrigger>Szenario A: Duschen</AccordionTrigger>
+                    <AccordionContent>
+                      <ScenarioAShowerModule
+                        inputs={scenarioAInputs}
+                        onChange={handleScenarioAChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
 
-            {/* Kaltwasser – commented out for now
+                  {/* Kaltwasser – commented out for now
             <AccordionItem value="coldWater">
               <AccordionTrigger>Kaltwasser</AccordionTrigger>
               <AccordionContent>
@@ -231,7 +253,7 @@ export default function CalculatorPage() {
             </AccordionItem>
             */}
 
-            {/* Heizung – commented out for now
+                  {/* Heizung – commented out for now
             <AccordionItem value="heating">
               <AccordionTrigger>Heizung</AccordionTrigger>
               <AccordionContent>
@@ -242,27 +264,30 @@ export default function CalculatorPage() {
               </AccordionContent>
             </AccordionItem>
             */}
-          </Accordion>
-        </div>
+                </Accordion>
+              </div>
 
-        {/* Right: Results Panel (sticky) */}
-        <div className="lg:col-span-1">
-          <ResultsPanel
-            savings={savings}
-            bill={bill}
-            onShowAssumptions={() => setAssumptionsOpen(true)}
-            onReset={handleReset}
-          />
-        </div>
+              {/* Right: Results Panel (sticky) */}
+              <div className="lg:col-span-1">
+                <ResultsPanel
+                  savings={savings}
+                  bill={bill}
+                  onShowAssumptions={() => setAssumptionsOpen(true)}
+                  onReset={handleReset}
+                />
+              </div>
+            </div>
+
+            {/* Assumptions Drawer */}
+            <AssumptionsDrawer
+              open={assumptionsOpen}
+              onOpenChange={setAssumptionsOpen}
+              savings={savings}
+              bill={bill}
+            />
+          </div>
+        </main>
       </div>
-
-      {/* Assumptions Drawer */}
-      <AssumptionsDrawer
-        open={assumptionsOpen}
-        onOpenChange={setAssumptionsOpen}
-        savings={savings}
-        bill={bill}
-      />
     </div>
   )
 }

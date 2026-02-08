@@ -207,6 +207,13 @@ export const sources: Source[] = [
     topicDe: "Durchschnittlicher Wasserverbrauch gesamt",
     value: "~121 L/Tag gesamt pro Person (BDEW 2023); davon ~33 L Warmwasser → ~88 L Kaltwasser",
     url: "https://www.bdew.de/presse/presseinformationen/zahl-der-woche-121-liter-leitungswasser/"
+  },
+  {
+    id: "mieterbund-betriebskostenspiegel-2024",
+    topic: "German average operating costs per position (Betriebskostenspiegel)",
+    topicDe: "Betriebskostenspiegel 2024",
+    value: "Deutscher Mieterbund, Durchschnittswerte Abrechnungsjahr 2024 (EUR/m²/Monat)",
+    url: "https://mieterbund.de/service/checks-formulare/betriebskosten/betriebskostenspiegel/"
   }
 ];
 

@@ -17,15 +17,13 @@ import { PageHeader } from "@/components/dashboard/PageHeader"
 import { Sidebar } from "@/components/dashboard/Sidebar"
 import { BreakdownList } from "@/components/dashboard/BreakdownList"
 import { CostStatementComponent } from "@/components/CostStatement"
-import { Collapsible } from "@/components/ui/collapsible"
-import { BillEditForm } from "@/components/BillEditForm"
 import { billStore } from "@/lib/store"
 import {
   getColdWaterComparisons,
   getWarmWaterComparisons,
   getHeatingComparisons,
 } from "@/lib/consumptionContext"
-import { Bill, PartialBill } from "@/lib/schema"
+import { Bill } from "@/lib/schema"
 import { formatEur, formatMonthEur, formatDateRange, formatDate } from "@/lib/format"
 
 export default function BillPage() {
@@ -57,17 +55,6 @@ export default function BillPage() {
     const fallbackTimer = setTimeout(() => setShowLoadingFallback(true), 1200)
     return () => clearTimeout(fallbackTimer)
   }, [bill])
-
-  const handleFormSubmit = (update: PartialBill) => {
-    try {
-      billStore.setBill(update)
-      // Reload bill to update UI
-      loadBill()
-    } catch (error) {
-      console.error("Error saving bill:", error)
-      // Could show a toast/error message here
-    }
-  }
 
   if (!bill) {
     if (showLoadingFallback) {
@@ -340,126 +327,119 @@ export default function BillPage() {
               </div>
             )}
 
-            </div>
-
-      {/* Detailed breakdown */}
-      {hasDetailedBreakdown && costStatement ? (
-        <>
-          {costStatement.sections && costStatement.sections.length > 0 && (
-            <BreakdownList costStatement={costStatement} viewMode={viewMode} />
-          )}
-          <CostStatementComponent
-            costStatement={costStatement}
-            buildingAreaM2Total={meta.buildingAreaM2Total}
-            unitAreaM2={meta.unitAreaM2}
-            viewMode={viewMode}
-            energyBreakdown={energy ?? null}
-            costAllocation={attachments?.costAllocation ?? null}
-            hideSections={!!(costStatement.sections && costStatement.sections.length > 0)}
-          />
-        </>
-      ) : (
-        // Simplified view (fallback when no detailed breakdown)
-        <>
-          <Card>
-            <CardContent className="p-6">
-              <p className="text-sm text-muted-foreground mb-4">
-                Detaillierte Kostenaufstellung nicht verfügbar. Bitte nutze die
-                Korrektur-Funktion unten, um Werte manuell zu ergänzen.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Visual Overview - Cards */}
-          <CostOverviewCards bill={bill} viewMode={viewMode} />
-
-          {/* Cost Overview and Split Visualization */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* Cost Cards */}
-            <div className="space-y-4">
-              <h2 className="text-2xl font-semibold">Deine Kosten auf einen Blick</h2>
-
-              <div className="space-y-4">
-                {/* Heizung */}
-                <CostCard
-                  title="Heizung"
-                  annualEur={costs.heating.annualEurTotal}
-                  influenceType={heatingHasVariable ? "teilweise" : "fix"}
-                  tooltipText={
-                    heatingHasVariable
-                      ? "Ein Teil wird nach Verbrauch verteilt, ein Teil nach Fläche. Sparen wirkt nur auf den Verbrauchsanteil."
-                      : undefined
-                  }
+            {/* Detailed breakdown */}
+            {hasDetailedBreakdown && costStatement ? (
+              <>
+                {costStatement.sections && costStatement.sections.length > 0 && (
+                  <BreakdownList
+                    costStatement={costStatement}
+                    viewMode={viewMode}
+                    livingAreaM2={meta.unitAreaM2 ?? meta.livingAreaM2}
+                  />
+                )}
+                <CostStatementComponent
+                  costStatement={costStatement}
+                  buildingAreaM2Total={meta.buildingAreaM2Total}
+                  unitAreaM2={meta.unitAreaM2}
                   viewMode={viewMode}
+                  energyBreakdown={energy ?? null}
+                  costAllocation={attachments?.costAllocation ?? null}
+                  hideSections={!!(costStatement.sections && costStatement.sections.length > 0)}
                 />
+              </>
+            ) : (
+              // Simplified view (fallback when no detailed breakdown)
+              <>
+                <Card>
+                  <CardContent className="p-6">
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Detaillierte Kostenaufstellung nicht verfügbar. Bitte nutze die
+                      Korrektur-Funktion unten, um Werte manuell zu ergänzen.
+                    </p>
+                  </CardContent>
+                </Card>
 
-                {/* Warmwasser */}
-                {costs.warmWater && (
-                  <CostCard
-                    title="Warmwasser"
-                    annualEur={costs.warmWater.annualEurTotal}
-                    influenceType="beeinflussbar"
-                    viewMode={viewMode}
-                  />
-                )}
+                {/* Visual Overview - Cards */}
+                <CostOverviewCards bill={bill} viewMode={viewMode} />
 
-                {/* Kaltwasser */}
-                {costs.coldWater && (
-                  <CostCard
-                    title="Kaltwasser"
-                    annualEur={costs.coldWater.annualEurTotal}
-                    influenceType="beeinflussbar"
-                    viewMode={viewMode}
-                  />
-                )}
+                {/* Cost Overview and Split Visualization */}
+                <div className="grid gap-6 lg:grid-cols-2">
+                  {/* Cost Cards */}
+                  <div className="space-y-4">
+                    <h2 className="text-2xl font-semibold">Deine Kosten auf einen Blick</h2>
 
-                {/* Sonstige Betriebskosten */}
-                {costs.otherOperatingCostsAnnualEur !== null &&
-                  costs.otherOperatingCostsAnnualEur !== undefined && (
-                    <CostCard
-                      title="Sonstige Betriebskosten"
-                      annualEur={costs.otherOperatingCostsAnnualEur}
-                      influenceType="fix"
+                    <div className="space-y-4">
+                      {/* Heizung */}
+                      <CostCard
+                        title="Heizung"
+                        annualEur={costs.heating.annualEurTotal}
+                        influenceType={heatingHasVariable ? "teilweise" : "fix"}
+                        tooltipText={
+                          heatingHasVariable
+                            ? "Ein Teil wird nach Verbrauch verteilt, ein Teil nach Fläche. Sparen wirkt nur auf den Verbrauchsanteil."
+                            : undefined
+                        }
+                        viewMode={viewMode}
+                      />
+
+                      {/* Warmwasser */}
+                      {costs.warmWater && (
+                        <CostCard
+                          title="Warmwasser"
+                          annualEur={costs.warmWater.annualEurTotal}
+                          influenceType="beeinflussbar"
+                          viewMode={viewMode}
+                        />
+                      )}
+
+                      {/* Kaltwasser */}
+                      {costs.coldWater && (
+                        <CostCard
+                          title="Kaltwasser"
+                          annualEur={costs.coldWater.annualEurTotal}
+                          influenceType="beeinflussbar"
+                          viewMode={viewMode}
+                        />
+                      )}
+
+                      {/* Sonstige Betriebskosten */}
+                      {costs.otherOperatingCostsAnnualEur !== null &&
+                        costs.otherOperatingCostsAnnualEur !== undefined && (
+                          <CostCard
+                            title="Sonstige Betriebskosten"
+                            annualEur={costs.otherOperatingCostsAnnualEur}
+                            influenceType="fix"
+                            viewMode={viewMode}
+                          />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Split Visualization */}
+                  <div className="space-y-4">
+                    <h2 className="text-2xl font-semibold">
+                      Warum Sparen nicht immer proportional wirkt
+                    </h2>
+                    <SplitBar
+                      variableEur={costs.heating.annualEurVariable}
+                      fixedEur={costs.heating.annualEurFixed}
+                      totalEur={costs.heating.annualEurTotal}
+                      variableShare={costs.heating.variableShare}
                       viewMode={viewMode}
                     />
-                  )}
-              </div>
-            </div>
-
-            {/* Split Visualization */}
-            <div className="space-y-4">
-              <h2 className="text-2xl font-semibold">
-                Warum Sparen nicht immer proportional wirkt
-              </h2>
-              <SplitBar
-                variableEur={costs.heating.annualEurVariable}
-                fixedEur={costs.heating.annualEurFixed}
-                totalEur={costs.heating.annualEurTotal}
-                variableShare={costs.heating.variableShare}
-                viewMode={viewMode}
-              />
-            </div>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-        </>
-      )}
 
-
-      {/* Edit Section */}
-      <Collapsible
-        title="Werte prüfen und korrigieren"
-        description="Falls etwas falsch erkannt wurde, kannst du es hier ändern."
-        appearance="dashboard"
-      >
-        <BillEditForm bill={bill} onSubmit={handleFormSubmit} />
-      </Collapsible>
-
-      {/* CTA to Calculator */}
-      <div className="flex justify-end">
-        <Button asChild size="lg" className="rounded-xl">
-          <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
-        </Button>
-      </div>
-      </main>
+          {/* CTA to Calculator */}
+          <div className="mt-10 flex justify-end">
+            <Button asChild size="lg" className="rounded-xl">
+              <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
+            </Button>
+          </div>
+        </main>
       </div>
     </div>
   )
