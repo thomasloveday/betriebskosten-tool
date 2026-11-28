@@ -1,9 +1,8 @@
 # Betriebskosten Verhaltensmodell (Excel) – v2.4
 
-This folder contains the Excel workbook that defines the source-of-truth maths for the behaviour-to-cost calculator. The website should replicate the spreadsheet logic in TypeScript (not execute Excel formulas at runtime).
+This folder documents the Excel workbook that defines the source-of-truth maths for the behaviour-to-cost calculator. The website should replicate the spreadsheet logic in TypeScript (not execute Excel formulas at runtime).
 
-Workbook file:
-- `Betriebskosten_Verhaltensmodell_WBS70_v2.4.xlsx`
+The workbook itself is not in this repository, because it contains data from a real bill. This file describes its structure.
 
 ## What each tab is for
 
