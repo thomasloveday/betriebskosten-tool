@@ -45,7 +45,7 @@ export default function BillPage() {
     if (loadBill()) return
     const t = setTimeout(() => {
       if (loadBill()) return
-      router.push("/betriebskosten")
+      router.push("/")
     }, 100)
     return () => clearTimeout(t)
   }, [router])
@@ -73,7 +73,7 @@ export default function BillPage() {
             >
               Demo laden
             </Button>
-            <Button variant="outline" onClick={() => router.push("/betriebskosten")}>
+            <Button variant="outline" onClick={() => router.push("/")}>
               Zur Startseite
             </Button>
           </div>
@@ -232,10 +232,18 @@ export default function BillPage() {
   }
   const cwTotalForVvF = costs.coldWater?.annualEurTotal ?? 0
   if (cwTotalForVvF > 0) {
+    // Meter rental and reading costs are allocated by area (fixed); the rest by volume.
+    const bi = attachments?.buildingInputs
+    const cwFixedEur =
+      bi && bi.totalBuildingAreaM2 > 0
+        ? (bi.apartmentAreaM2 / bi.totalBuildingAreaM2) *
+          (bi.coldWaterMeterRentalBuildingEur + bi.coldWaterReadingCostsBuildingEur)
+        : 0
+    const cwFixedPct = Math.min(100, Math.max(0, (cwFixedEur / cwTotalForVvF) * 100))
     variabelVsFixRows.push({
       label: "Kaltwasser",
-      basePct: 0,
-      variablePct: 100,
+      basePct: cwFixedPct,
+      variablePct: 100 - cwFixedPct,
       colorClass: "bg-sky-400",
     })
   }
@@ -439,7 +447,7 @@ export default function BillPage() {
           {/* CTA to Calculator */}
           <div className="mt-10 flex justify-end">
             <Button asChild size="lg" className="rounded-xl">
-              <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
+              <Link href="/calculator">Sparpotenzial berechnen</Link>
             </Button>
           </div>
         </main>

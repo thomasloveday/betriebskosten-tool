@@ -98,8 +98,10 @@ export function calculateScenarioA(
   const wwWeekBaseline = mixedWeekBaseline * wwShareBaseline
   const wwWeekScenario = mixedWeekScenario * wwShareScenario
 
-  const wwFactor =
-    wwWeekBaseline > 0 ? wwWeekScenario / wwWeekBaseline : 1
+  // Without any baseline shower volume there is nothing to scale from.
+  if (wwWeekBaseline <= 0) return nullOutputs()
+
+  const wwFactor = wwWeekScenario / wwWeekBaseline
 
   const wwNew =
     wwBill * showerShare * wwFactor + wwBill * (1 - showerShare)
@@ -192,8 +194,9 @@ export function calculateScenarioA(
 
   const annualCostBaselineEur = baselineWwCost + baselineKwCost
   const annualCostScenarioEur = scenarioWwCost + scenarioKwCost
-  const annualSavingWarmWaterEur = Math.max(0, baselineWwCost - scenarioWwCost)
-  const annualSavingColdWaterEur = Math.max(0, baselineKwCost - scenarioKwCost)
+  // Signed on purpose: a negative saving means the scenario costs more than the baseline.
+  const annualSavingWarmWaterEur = baselineWwCost - scenarioWwCost
+  const annualSavingColdWaterEur = baselineKwCost - scenarioKwCost
   const annualSavingEur =
     annualSavingWarmWaterEur + annualSavingColdWaterEur
   const monthlySavingEur = annualSavingEur / 12

@@ -23,10 +23,10 @@ export function SourceLink({ sourceId, label, className = "" }: SourceLinkProps)
   const hasUrl = source.url != null && source.url !== ""
 
   const tooltipContent = (
-    <div className="space-y-1.5 text-left min-w-0">
-      <p className="font-medium text-popover-foreground">{source.topicDe}</p>
-      <p className="text-sm text-muted-foreground leading-snug break-words">{source.value}</p>
-    </div>
+    <span className="block space-y-1.5 text-left min-w-0">
+      <span className="block font-medium text-popover-foreground">{source.topicDe}</span>
+      <span className="block text-sm text-muted-foreground leading-snug break-words">{source.value}</span>
+    </span>
   )
 
   if (hasUrl) {

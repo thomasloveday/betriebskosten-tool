@@ -1,6 +1,6 @@
 /**
  * One-time Excel → JSON exporter for demo baseline.
- * Reads docs/model/Betriebskosten_Verhaltensmodell_WBS70_v2.4.xlsx
+ * Reads docs/model/Betriebskosten_Verhaltensmodell_WBS70_v2.3_anonymised.xlsx
  * and writes src/lib/demo/billFromExcel.demo.json.
  * Run: npm run export:demo
  * The app does NOT parse Excel at runtime; this script generates a committed fixture.
@@ -13,7 +13,7 @@ import { fileURLToPath } from "url"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, "..")
-const XLSX_PATH = join(ROOT, "docs/model/Betriebskosten_Verhaltensmodell_WBS70_v2.4.xlsx")
+const XLSX_PATH = join(ROOT, "docs/model/Betriebskosten_Verhaltensmodell_WBS70_v2.3_anonymised.xlsx")
 const OUT_PATH = join(ROOT, "src/lib/demo/billFromExcel.demo.json")
 
 function cellValue(ws, ref) {

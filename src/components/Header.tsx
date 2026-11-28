@@ -21,19 +21,19 @@ export function Header() {
   const pathname = usePathname()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   
-  const isCalculatorPage = pathname === "/betriebskosten/calculator"
-  const isBillPage = pathname === "/betriebskosten/bill"
-  const isUploadPage = pathname === "/betriebskosten" || pathname === "/"
+  const isCalculatorPage = pathname === "/calculator"
+  const isBillPage = pathname === "/bill"
+  const isUploadPage = pathname === "/"
 
   const handleDeleteData = () => {
     // Clear localStorage state
     billStore.resetBill()
     // Reset in-memory state by navigating away (causes remount)
     // Then navigate to home
-    router.push("/betriebskosten")
+    router.push("/")
     // Force a refresh to ensure all state is cleared
     if (typeof window !== "undefined") {
-      window.location.href = "/betriebskosten"
+      window.location.href = "/betriebskosten/"
     }
   }
 
@@ -42,19 +42,19 @@ export function Header() {
       <header className="border-b bg-background">
         <div className="container mx-auto px-4 py-3 sm:py-4">
           <nav className="flex items-center justify-between gap-2">
-            <Link href="/betriebskosten" className="text-lg sm:text-xl font-semibold shrink-0">
+            <Link href="/" className="text-lg sm:text-xl font-semibold shrink-0">
               <span className="hidden sm:inline">Suffizienz & Betriebskosten</span>
               <span className="sm:hidden">Betriebskosten</span>
             </Link>
             <div className="flex items-center gap-2">
               {isCalculatorPage && (
                 <Button variant="ghost" asChild size="sm" className="text-xs sm:text-sm">
-                  <Link href="/betriebskosten/bill">Abrechnung</Link>
+                  <Link href="/bill">Abrechnung</Link>
                 </Button>
               )}
               {isBillPage && (
                 <Button variant="default" asChild size="sm" className="text-xs sm:text-sm">
-                  <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
+                  <Link href="/calculator"><span className="sm:hidden">Rechner</span><span className="hidden sm:inline">Sparpotenzial berechnen</span></Link>
                 </Button>
               )}
               {!isUploadPage && (
