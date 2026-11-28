@@ -2,7 +2,11 @@
 
 This folder documents the Excel workbook that defines the source-of-truth maths for the behaviour-to-cost calculator. The website should replicate the spreadsheet logic in TypeScript (not execute Excel formulas at runtime).
 
-The workbook itself is not in this repository, because it contains data from a real bill. This file describes its structure.
+The workbook is included as `Betriebskosten_Verhaltensmodell_WBS70_v2.3_anonymised.xlsx`. It is the model version that the committed demo fixture (`src/lib/demo/billFromExcel.demo.json`) was exported from: `npm run export:demo` reproduces that file byte for byte.
+
+The anonymised copy has the formulas and cached values of v2.3, but without the raw data tab ("Tabelle1"), the comment threads, the author list, the web add-in entry, the local file path and the name of the author. The example data is a real bill, with the landlord, address and tenant removed. Later model versions (v2.4, v2.5) have a different Scenario A layout and are not covered by the export script.
+
+This file describes the structure of the workbook.
 
 ## What each tab is for
 
@@ -114,7 +118,7 @@ The final “Position / Baseline / Szenario / Ersparnis” table starts at row 6
 - `Scenario B - Temperature`, `Scenario C - Taps`, `Scenario D - Mülltrennung`
 Not in scope right now, but the same porting approach applies later.
 
-### `Dashboard`, `Sources & Assumptions`, `HOWOGE Daten`
+### `Dashboard`, `Sources & Assumptions`
 Supporting information, not required for the calculator implementation, but helpful for references and future extensions.
 
 ## Dev principles for porting
