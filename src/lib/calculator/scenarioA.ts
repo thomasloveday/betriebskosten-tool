@@ -138,7 +138,7 @@ export function calculateScenarioA(
   let scenarioKwCost: number
 
   if (building && building.hotWaterVolumeBuildingM3 > 0 && building.coldWaterVolumeBuildingM3 > 0) {
-    // Excel: recalculate building totals, then apartment share (cursor_prompt_kaltwasser_fix.md)
+    // Excel: recalculate building totals, then apartment share
     const areaRatio = building.apartmentAreaM2 / building.totalBuildingAreaM2
     const wwBaseRatio = building.hotWaterBaseCostRatio
     const wwVarRatio = building.hotWaterConsumptionCostRatio

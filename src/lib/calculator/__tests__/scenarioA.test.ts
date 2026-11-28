@@ -35,7 +35,7 @@ describe("calculateScenarioA", () => {
     const result = calculateScenarioA(demoBill, excelDemoScenarioAInputs)
 
     // Tolerance allows for small differences vs Excel export (allocation and rounding).
-    // Implementation follows docs/model/cursor_prompt_betriebskosten.md (total-water allocation, building-level scenario).
+    // Follows the spreadsheet model in docs/model/README.md (total-water allocation, building-level scenario).
     const totalTolerance = 40
     const componentTolerance = 25
 
