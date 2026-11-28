@@ -53,7 +53,7 @@ export default function CalculatorPage() {
   useEffect(() => {
     const storedBill = billStore.getBill()
     if (!storedBill) {
-      router.push("/betriebskosten")
+      router.push("/")
       return
     }
     setBill(storedBill)
@@ -151,7 +151,7 @@ export default function CalculatorPage() {
                 Grundwerte aus deiner Abrechnung.
               </p>
               <Button asChild>
-                <Link href="/betriebskosten/bill">Zur Abrechnung zurück</Link>
+                <Link href="/bill">Zur Abrechnung zurück</Link>
               </Button>
             </div>
           </PanelCardContent>

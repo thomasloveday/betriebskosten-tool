@@ -45,7 +45,7 @@ export default function BillPage() {
     if (loadBill()) return
     const t = setTimeout(() => {
       if (loadBill()) return
-      router.push("/betriebskosten")
+      router.push("/")
     }, 100)
     return () => clearTimeout(t)
   }, [router])
@@ -73,7 +73,7 @@ export default function BillPage() {
             >
               Demo laden
             </Button>
-            <Button variant="outline" onClick={() => router.push("/betriebskosten")}>
+            <Button variant="outline" onClick={() => router.push("/")}>
               Zur Startseite
             </Button>
           </div>
@@ -439,7 +439,7 @@ export default function BillPage() {
           {/* CTA to Calculator */}
           <div className="mt-10 flex justify-end">
             <Button asChild size="lg" className="rounded-xl">
-              <Link href="/betriebskosten/calculator">Sparpotenzial berechnen</Link>
+              <Link href="/calculator">Sparpotenzial berechnen</Link>
             </Button>
           </div>
         </main>

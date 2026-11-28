@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
-  { href: "/betriebskosten", label: "Start" },
-  { href: "/betriebskosten/bill", label: "Abrechnung" },
-  { href: "/betriebskosten/calculator", label: "Rechner" },
+  { href: "/", label: "Start" },
+  { href: "/bill", label: "Abrechnung" },
+  { href: "/calculator", label: "Rechner" },
 ]
 
 export function Sidebar() {
@@ -21,8 +21,8 @@ export function Sidebar() {
       <nav className="flex flex-1 flex-col gap-1 p-4">
         {NAV_ITEMS.map((item) => {
           const isActive =
-            item.href === "/betriebskosten"
-              ? pathname === "/betriebskosten" || pathname === "/"
+            item.href === "/"
+              ? pathname === "/" || pathname === "/"
               : pathname.startsWith(item.href)
           return (
             <Link
