@@ -59,7 +59,7 @@ export const sources: Source[] = [
     topic: "Cold water inlet temperature (Berlin)",
     topicDe: "Kaltwasser-Zulauftemperatur NSHS",
     value: "11,4 °C",
-    url: "https://www.bwb.de/de/analysedaten-nach-postleitzahlen.php?PLZ=13051"
+    url: "https://www.bwb.de/de/analysedaten-nach-postleitzahlen.php"
   },
   {
     id: "hot-water-storage-temp",

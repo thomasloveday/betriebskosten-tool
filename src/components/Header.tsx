@@ -23,7 +23,7 @@ export function Header() {
   
   const isCalculatorPage = pathname === "/calculator"
   const isBillPage = pathname === "/bill"
-  const isUploadPage = pathname === "/" || pathname === "/"
+  const isUploadPage = pathname === "/"
 
   const handleDeleteData = () => {
     // Clear localStorage state
@@ -54,7 +54,7 @@ export function Header() {
               )}
               {isBillPage && (
                 <Button variant="default" asChild size="sm" className="text-xs sm:text-sm">
-                  <Link href="/calculator">Sparpotenzial berechnen</Link>
+                  <Link href="/calculator"><span className="sm:hidden">Rechner</span><span className="hidden sm:inline">Sparpotenzial berechnen</span></Link>
                 </Button>
               )}
               {!isUploadPage && (

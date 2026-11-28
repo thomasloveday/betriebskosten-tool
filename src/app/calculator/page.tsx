@@ -74,8 +74,8 @@ export default function CalculatorPage() {
     const scenarioA = scenarioAOutputs?.annualSavingEur ?? 0
     const annualEur = scenarioA
     return {
-      annualEur: Math.max(0, annualEur),
-      monthlyEur: Math.max(0, annualEur / 12),
+      annualEur,
+      monthlyEur: annualEur / 12,
       scenarioA: scenarioAOutputs,
       heating: {
         annualEur: 0,
@@ -179,7 +179,7 @@ export default function CalculatorPage() {
   // Cost data: original and new amounts per category
   const wwEurBase = bill.costs.warmWater?.annualEurTotal ?? 0
   const wwEurSave = savings.breakdown.warmWater.annualEur
-  const wwEurNew = Math.max(0, wwEurBase - wwEurSave)
+  const wwEurNew = Math.max(0, wwEurBase - wwEurSave) // new cost; can exceed baseline when usage rises
   const cwEurBase = bill.costs.coldWater?.annualEurTotal ?? 0
   const cwEurSave = savings.breakdown.coldWater.annualEur
   const cwEurNew = Math.max(0, cwEurBase - cwEurSave)
@@ -255,10 +255,18 @@ export default function CalculatorPage() {
         </PanelCardHeader>
         <PanelCardContent>
           <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-3">
-            <p className="text-3xl font-bold tabular-nums text-neutral-900">
+            {savings.scenarioA?.annualSavingEur == null && (
+              <p className="mb-2 text-sm text-amber-700">
+                Für diese Eingaben ist keine Berechnung möglich. Bitte gib in der Baseline Duschdauer und Duschen pro Woche größer als 0 an.
+              </p>
+            )}
+            {savings.annualEur < 0 && (
+              <p className="mb-1 text-sm font-medium text-red-700">Mehrkosten statt Ersparnis</p>
+            )}
+            <p className={`text-3xl font-bold tabular-nums ${savings.annualEur < 0 ? "text-red-700" : "text-neutral-900"}`}>
               {costView === "yearly"
-                ? <>{formatEur(savings.annualEur)} <span className="text-base font-normal text-neutral-500">/ Jahr</span></>
-                : <>{formatMonthEur(savings.monthlyEur)} <span className="text-base font-normal text-neutral-500">/ Monat</span></>
+                ? <>{formatEur(Math.abs(savings.annualEur))} <span className="text-base font-normal text-neutral-500">/ Jahr</span></>
+                : <>{formatMonthEur(Math.abs(savings.monthlyEur))} <span className="text-base font-normal text-neutral-500">/ Monat</span></>
               }
             </p>
           </div>
@@ -294,8 +302,8 @@ export default function CalculatorPage() {
                 </div>
                 <div className="flex justify-end text-xs">
                   <span className="font-medium tabular-nums text-orange-600">
-                    {wwM3Save != null && wwM3Save > 0
-                      ? `− ${costView === "yearly" ? formatM3(wwM3Save) : formatM3(wwM3Save / 12)}`
+                    {wwM3Save != null && wwM3Save !== 0
+                      ? `${wwM3Save > 0 ? "−" : "+"} ${costView === "yearly" ? formatM3(Math.abs(wwM3Save)) : formatM3(Math.abs(wwM3Save) / 12)}`
                       : ""}
                   </span>
                 </div>
@@ -321,8 +329,8 @@ export default function CalculatorPage() {
                 </div>
                 <div className="flex justify-end text-xs">
                   <span className="font-medium tabular-nums text-sky-600">
-                    {cwM3Save != null && cwM3Save > 0
-                      ? `− ${costView === "yearly" ? formatM3(cwM3Save) : formatM3(cwM3Save / 12)}`
+                    {cwM3Save != null && cwM3Save !== 0
+                      ? `${cwM3Save > 0 ? "−" : "+"} ${costView === "yearly" ? formatM3(Math.abs(cwM3Save)) : formatM3(Math.abs(cwM3Save) / 12)}`
                       : ""}
                   </span>
                 </div>
@@ -358,7 +366,7 @@ export default function CalculatorPage() {
                 </div>
                 <div className="flex justify-end text-xs">
                   <span className="font-medium tabular-nums text-orange-600">
-                    − {costView === "yearly" ? formatEur(wwEurSave) : formatMonthEur(wwEurSave / 12)}
+                    {wwEurSave < 0 ? "+" : "−"} {costView === "yearly" ? formatEur(Math.abs(wwEurSave)) : formatMonthEur(Math.abs(wwEurSave) / 12)}
                   </span>
                 </div>
               </li>
@@ -383,7 +391,7 @@ export default function CalculatorPage() {
                 </div>
                 <div className="flex justify-end text-xs">
                   <span className="font-medium tabular-nums text-sky-600">
-                    − {costView === "yearly" ? formatEur(cwEurSave) : formatMonthEur(cwEurSave / 12)}
+                    {cwEurSave < 0 ? "+" : "−"} {costView === "yearly" ? formatEur(Math.abs(cwEurSave)) : formatMonthEur(Math.abs(cwEurSave) / 12)}
                   </span>
                 </div>
               </li>

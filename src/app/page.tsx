@@ -88,7 +88,7 @@ export default function HomePage() {
       </div>
 
       {/* Steps hint */}
-      <div className="flex items-center justify-center gap-3 text-sm text-neutral-500">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-neutral-500">
         <span className="flex items-center gap-1.5">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-neutral-600">1</span>
           Abrechnung hochladen

@@ -91,5 +91,5 @@ export function formatM3(value: number | null | undefined): string {
   if (value === null || value === undefined || isNaN(value)) {
     return "—"
   }
-  return `${value.toFixed(2)} m³`
+  return `${new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} m³`
 }
