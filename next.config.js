@@ -3,5 +3,6 @@ const nextConfig = {
   reactStrictMode: true,
   output: "export",
   basePath: "/betriebskosten",
+  trailingSlash: true,
 }
 module.exports = nextConfig
