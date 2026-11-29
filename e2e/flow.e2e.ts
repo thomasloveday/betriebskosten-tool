@@ -69,19 +69,32 @@ test.describe("calculator", () => {
     await expect(result(page)).toContainText("64,27 €")
     await expect(page.getByRole("group", { name: "Häufigkeit: − 24,55 €" })).toBeVisible()
     await expect(page.getByRole("group", { name: "Duschkopf: 0" })).toBeVisible()
-    await expect(page.getByText("144,55 € der Wasserkosten sind fix")).toBeVisible()
+    await expect(page.getByText("144,55 € der Wasserkosten werden nach Wohnfläche verteilt")).toBeVisible()
   })
 
   test("updates live with a badge for the last change", async ({ page }) => {
     await page.getByRole("button", { name: "Neu: Eine Dusche mehr" }).click()
     await expect(result(page)).toContainText("54,21 €")
     await expect(result(page)).toContainText("− 10,06 €")
+    // Screen readers hear the final figure, not the counting one.
+    await expect(page.getByText("Du sparst 54,21 € im Jahr")).toHaveCount(1)
     // The badge fades after a moment; the result stays.
     await expect(result(page).getByText("− 10,06 €")).toHaveCount(0, { timeout: 4000 })
     await expect(result(page)).toContainText("54,21 €")
   })
 
   test("presets change only the new routine, and reset restores both", async ({ page }) => {
+    const todayValues = async () => [
+      await page.getByRole("group", { name: "Heute: Duschen pro Woche" }).innerText(),
+      await page.getByRole("group", { name: "Heute: Dauer" }).innerText(),
+      await page.getByRole("combobox", { name: "Heute: Temperatur" }).inputValue(),
+      await page.getByRole("combobox", { name: "Heute: Duschkopf" }).inputValue(),
+    ]
+    const before = await todayValues()
+    for (const preset of ["2 Min kürzer", "Kühler", "2× seltener", "Spar-Duschkopf", "Alles zusammen"]) {
+      await page.getByRole("button", { name: preset }).click()
+      expect(await todayValues()).toEqual(before)
+    }
     await page.getByRole("button", { name: "Kühler" }).click()
     await expect(page.getByRole("combobox", { name: "Neu: Temperatur" })).toHaveValue("normal")
     await expect(page.getByRole("combobox", { name: "Heute: Temperatur" })).toHaveValue("warm")
@@ -92,11 +105,17 @@ test.describe("calculator", () => {
     await expect(page.getByRole("combobox", { name: "Neu: Temperatur" })).toHaveValue("cool")
   })
 
-  test("a new routine that uses more water shows extra cost", async ({ page }) => {
+  test("a new routine that uses more water shows extra cost, and the badge follows the cost", async ({ page }) => {
     await page.getByRole("combobox", { name: "Neu: Duschkopf" }).selectOption("standard")
     for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Neu: Eine Minute mehr" }).click()
     await expect(result(page)).toContainText("Mehrkosten")
-    await expect(page.getByText("Du zahlst mehr")).toBeVisible()
+    await expect(page.getByText("Du zahlst mehr").first()).toBeVisible()
+    // Wait for the badge from the last click to fade, then make it one minute longer still.
+    await expect(result(page).locator("span.rounded-full.text-white")).toHaveCount(0, { timeout: 4000 })
+    await page.getByRole("button", { name: "Neu: Eine Minute mehr" }).click()
+    const badge = result(page).locator("span.rounded-full.text-white")
+    await expect(badge).toHaveText(/^\+ /)
+    await expect(badge).toHaveClass(/bg-bk-cost/)
   })
 
   test("no showers today shows a hint instead of numbers", async ({ page }) => {
@@ -110,7 +129,7 @@ test.describe("calculator", () => {
 
   test("year chart and assumptions", async ({ page }, info) => {
     await expect(page.getByText("Bis Jahresende: 64,27 € gespart, wahrscheinlich zwischen 52,93 € und 71,83 €.")).toBeVisible()
-    const chart = page.getByRole("img", { name: /^Wasserkosten übers Jahr:/ })
+    const chart = page.getByRole("group", { name: /^Wasserkosten übers Jahr:/ })
     await chart.scrollIntoViewIfNeeded()
     const box = (await chart.boundingBox())!
     // June is the sixth of twelve columns; aim at its middle, below the sticky result.
@@ -119,6 +138,16 @@ test.describe("calculator", () => {
     else await chart.hover({ position: at })
     await expect(page.getByRole("status")).toContainText("Ende Juni")
     await expect(page.getByRole("status")).toContainText("gespart")
+
+    // Keyboard: focus keeps the month in view; End, arrow keys and Home step through the months.
+    await chart.focus()
+    await expect(page.getByRole("status")).toContainText("Ende Juni")
+    await page.keyboard.press("End")
+    await expect(page.getByRole("status")).toContainText("Ende Dezember")
+    for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft")
+    await expect(page.getByRole("status")).toContainText("Ende Juni")
+    await page.keyboard.press("Home")
+    await expect(page.getByRole("status")).toContainText("Ende Januar")
 
     await page.getByRole("button", { name: "Annahmen anzeigen" }).click()
     const panel = page.getByRole("region", { name: "Annahmen" })

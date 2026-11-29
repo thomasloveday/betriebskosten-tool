@@ -51,3 +51,27 @@ test("phones get a compact sticky result", async ({ page }, info) => {
   await page.mouse.wheel(0, 1500)
   await expect.poll(async () => (await result.boundingBox())!.y).toBeLessThan(5)
 })
+
+test("open tooltip and assumptions stay inside the screen", async ({ page }) => {
+  await page.goto("calculator/")
+  const noOverflow = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  // Make the figures large: standard head and long showers, so the tooltip text is at its widest.
+  await page.getByRole("combobox", { name: "Neu: Duschkopf" }).selectOption("standard")
+  for (let i = 0; i < 10; i++) await page.getByRole("button", { name: "Neu: Eine Minute mehr" }).click()
+  const chart = page.getByRole("group", { name: /^Wasserkosten übers Jahr:/ })
+  await chart.scrollIntoViewIfNeeded()
+  const box = (await chart.boundingBox())!
+  for (const month of [0, 6, 7, 11]) {
+    const at = { x: box.width * ((month + 0.5) / 12), y: box.height * 0.8 }
+    await chart.click({ position: at })
+    const tip = page.getByRole("status")
+    await expect(tip).toBeVisible()
+    const t = (await tip.boundingBox())!
+    expect(t.x).toBeGreaterThanOrEqual(0)
+    expect(t.x + t.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+    await noOverflow()
+  }
+  await page.getByRole("button", { name: "Annahmen anzeigen" }).click()
+  await expect(page.getByRole("region", { name: "Annahmen" })).toBeVisible()
+  await noOverflow()
+})

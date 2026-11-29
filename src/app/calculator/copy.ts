@@ -43,11 +43,12 @@ export const copy = {
     leversSub: (sumAlone: string, total: string) =>
       `Jeder Balken setzt eine Änderung auf die vorherigen. Die Änderungen beeinflussen sich: einzeln kämen sie auf ${sumAlone}, zusammen sparen sie ${total}.`,
     leversSubMore: (total: string) => `Jeder Balken setzt eine Änderung auf die vorherigen. Zusammen kosten sie ${total} mehr.`,
-    fixedNote: (fix: string) => `${fix} der Wasserkosten sind fix und ändern sich nicht, egal was du tust.`,
+    fixedNote: (fix: string) => `${fix} der Wasserkosten werden nach Wohnfläche verteilt. Daran ändert deine Dusche fast nichts.`,
     projH: "Wasserkosten übers Jahr",
     projSub:
       "Laufende Summe ab Januar. Im Winter kommt das Leitungswasser kälter an, deshalb braucht dieselbe Dusche mehr Warmwasser. Das Band zeigt die Spanne, wenn 70 bis 95 % des Warmwassers in die Dusche fließen.",
     projBand: "Wahrscheinliche Spanne",
+    chartKeys: "Monate mit den Pfeiltasten wählen.",
     monthsShort: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
     monthsLong: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
     tipEnd: "Ende",
@@ -112,11 +113,12 @@ export const copy = {
     leversSub: (sumAlone: string, total: string) =>
       `Each bar adds one change to the previous ones. The changes affect each other: on their own they would add up to ${sumAlone}, together they save ${total}.`,
     leversSubMore: (total: string) => `Each bar adds one change to the previous ones. Together they cost ${total} more.`,
-    fixedNote: (fix: string) => `${fix} of the water costs is fixed and does not change, whatever you do.`,
+    fixedNote: (fix: string) => `${fix} of the water costs is split by floor area. Your showers barely change it.`,
     projH: "Water costs over the year",
     projSub:
       "Running total from January. Water comes out of the mains colder in winter, so the same shower needs more hot water. The band shows the range if showers are 70 to 95% of hot water use.",
     projBand: "Likely range",
+    chartKeys: "Use the arrow keys to step through the months.",
     monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     monthsLong: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     tipEnd: "End of",

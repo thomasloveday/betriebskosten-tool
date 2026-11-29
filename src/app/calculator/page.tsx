@@ -39,10 +39,11 @@ export default function CalculatorPage() {
   const onChange = (which: "today" | "next", patch: Partial<Routine>) =>
     (which === "today" ? setToday : setNext)((r) => ({ ...r, ...patch }))
 
-  const more = (result?.total ?? 0) < -0.005
+  const shown = display ?? result?.total ?? 0
+  // Label and colour follow the number on screen, so they flip as it crosses zero.
+  const more = shown < -0.005
   const resultColour = more ? "#A3361B" : "#1D6B45"
   const sign = (v: number) => (v >= 0 ? "−" : "+")
-  const shown = display ?? result?.total ?? 0
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -65,7 +66,7 @@ export default function CalculatorPage() {
                     {fmtEur(lang, shown)}
                   </span>
                   <span className="text-base text-bk-sub">{t.perYear}</span>
-                  <DeltaBadge lang={lang} delta={delta} id={deltaId} />
+                  <DeltaBadge lang={lang} delta={delta} id={deltaId} asCost={(result.total ?? 0) < -0.005} />
                 </span>
                 <span className="hidden text-[15px] tabular-nums text-bk-sub sm:block">{t.perMonth(fmtEur(lang, result.total / 12))}</span>
               </div>

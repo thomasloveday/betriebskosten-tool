@@ -69,12 +69,22 @@ export function YearChart({ t, lang, curve, saving }: { t: CalcCopy; lang: Lang;
           ))}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {/* Focusable for keyboards: arrow keys step through the months and the tooltip is read out. */}
           <div
-            role="img"
-            aria-label={`${t.projH}: ${t.today} ${fmtEur(lang, today[11])}, ${t.next} ${fmtEur(lang, next[11])}`}
-            className="relative"
+            role="group"
+            tabIndex={0}
+            aria-label={`${t.projH}: ${t.today} ${fmtEur(lang, today[11])}, ${t.next} ${fmtEur(lang, next[11])}. ${t.chartKeys}`}
+            className="relative rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-bk-ink focus-visible:ring-offset-4"
             style={{ height: H }}
             onPointerLeave={(e) => e.pointerType === "mouse" && setHover(-1)}
+            onFocus={() => setHover((h) => (h < 0 ? 11 : h))}
+            onBlur={() => setHover(-1)}
+            onKeyDown={(e) => {
+              const step = { ArrowLeft: -1, ArrowRight: 1, Home: -12, End: 12 }[e.key]
+              if (step === undefined) return
+              e.preventDefault()
+              setHover((h) => Math.max(0, Math.min(11, (h < 0 ? 11 : h) + step)))
+            }}
           >
             {ticks.map((v, i) => (
               <div key={v} className={`absolute inset-x-0 h-px ${i === 0 ? "bg-[#9AA0A8]" : "bg-bk-rule"}`} style={{ top: Y(v) }} />

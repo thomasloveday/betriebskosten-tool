@@ -29,7 +29,8 @@ export function LeverBreakdown({ t, lang, today, next, breakdown, display, delta
   const span = max - min || 1
   const pos = (v: number) => ((v - min) / span) * 100
   const more = total < -0.005
-  const resultColour = more ? "#A3361B" : "#1D6B45"
+  const shownMore = display < -0.005
+  const resultColour = shownMore ? "#A3361B" : "#1D6B45"
   const describe = (k: Lever, r: Routine) =>
     k === "lowFlow" ? (r.lowFlow ? "6 L/min" : "12 L/min") : k === "minutes" ? `${r.minutes} ${t.minUnit}` : k === "perWeek" ? `${r.perWeek} ×` : t.temps[r.temp]
   const changedCount = steps.filter((s) => s.changed).length
@@ -58,13 +59,15 @@ export function LeverBreakdown({ t, lang, today, next, breakdown, display, delta
         </h2>
         <p className="m-0 text-[15px] leading-normal text-bk-sub">{sub}</p>
       </div>
-      <div aria-live="polite" className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 rounded-[14px] bg-bk-paper px-[18px] py-4">
-        <span className="text-[15px] text-bk-body">{more ? t.liveMore : t.liveSave}</span>
+      {/* Screen readers get the final figure once; the counting number is for the eye. */}
+      <p aria-live="polite" className="sr-only">{`${more ? t.liveMore : t.liveSave} ${fmtEur(lang, total)} ${t.perYear}`}</p>
+      <div aria-hidden="true" className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 rounded-[14px] bg-bk-paper px-[18px] py-4">
+        <span className="text-[15px] text-bk-body">{shownMore ? t.liveMore : t.liveSave}</span>
         <span className="font-display text-[34px] font-semibold leading-[1.1] tabular-nums" style={{ color: resultColour }}>
           {fmtEur(lang, display)}
         </span>
         <span className="text-[15px] text-bk-sub">{t.perYear}</span>
-        <DeltaBadge lang={lang} delta={delta} id={deltaId} />
+        <DeltaBadge lang={lang} delta={delta} id={deltaId} asCost={more} />
       </div>
       <div className="flex flex-col gap-3">
         {steps.map((s) => {
