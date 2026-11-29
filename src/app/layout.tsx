@@ -1,27 +1,21 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Inter, Space_Grotesk } from "next/font/google"
 import "./globals.css"
-import { Header } from "@/components/Header"
+import { LangProvider } from "@/lib/i18n/LangProvider"
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
+const display = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" })
 
 export const metadata: Metadata = {
-  title: "Suffizienz & Betriebskosten",
-  description: "Wie stark lohnt sich Sparen wirklich in deiner Betriebskostenabrechnung?",
+  title: "Betriebskosten verstehen",
+  description: "Eine Demo, die eine echte, anonymisierte Betriebskostenabrechnung auseinandernimmt und zeigt, was eine andere Duschroutine spart.",
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de">
-      <body className={inter.className}>
-        <Header />
-        <main className="container mx-auto px-4 py-8">
-          {children}
-        </main>
+    <html lang="de" className={`${inter.variable} ${display.variable}`}>
+      <body className="min-h-screen bg-bk-paper font-sans text-bk-ink antialiased">
+        <LangProvider>{children}</LangProvider>
       </body>
     </html>
   )
